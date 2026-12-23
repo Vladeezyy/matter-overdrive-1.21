@@ -213,6 +213,9 @@ final class AndroidGameTests {
         Android.onActionKey(player);
         Android.tick(player);
         check(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "no night vision");
+        var vision = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+        Android.tick(player);
+        check(helper, player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION) == vision, "night vision is put on again every tick");
         Android.onActionKey(player);
         Android.tick(player);
         check(helper, !player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "night vision stayed on");
