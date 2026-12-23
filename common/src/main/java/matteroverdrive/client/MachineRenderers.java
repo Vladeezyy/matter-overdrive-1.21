@@ -226,13 +226,13 @@ public final class MachineRenderers {
      */
     public static class Monitor<T extends MachineBlockEntity> extends Base<T> {
         private static final ResourceLocation GLOW = id("textures/fx/holo_monitor_glow.png");
-        private static final ResourceLocation BACK = id("textures/block/pattern_monitor_holo_back.png");
+        private static final ResourceLocation BACK = id("textures/fx/pattern_monitor_holo_back.png");
         private final ResourceLocation holo;
         private final Font font;
 
         public Monitor(BlockEntityRendererProvider.Context context, String holo) {
             super(context);
-            this.holo = id("textures/block/" + holo + ".png");
+            this.holo = id("textures/fx/" + holo + ".png");
             this.font = context.font();
         }
 

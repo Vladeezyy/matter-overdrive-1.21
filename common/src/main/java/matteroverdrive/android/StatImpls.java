@@ -196,7 +196,11 @@ final class StatImpls {
         @Override
         public void onAndroidTick(ServerPlayer player, AndroidData data, int level) {
             if (isActive(player, data, level)) {
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 500, 0, false, false));
+                // renewed before the last 10 s, when vanilla's night vision starts to flicker
+                MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
+                if (current == null || current.getDuration() <= 240) {
+                    player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 500, 0, false, false));
+                }
                 Android.extractEnergyScaled(player, ENERGY_PER_TICK);
             }
         }

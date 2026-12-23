@@ -42,7 +42,7 @@ public class StabilizerRenderer implements BlockEntityRenderer<GravitationalStab
     private static final ResourceLocation BEAM = id("textures/fx/physbeam.png");
     private static final ResourceLocation MOTE = id("textures/fx/particles_additive.png");
     private static final ResourceLocation GLOW = id("textures/fx/holo_monitor_glow.png");
-    private static final ResourceLocation BACK = id("textures/block/pattern_monitor_holo_back.png");
+    private static final ResourceLocation BACK = id("textures/fx/pattern_monitor_holo_back.png");
     private static final int HOLO = 0xA9E2FB;
     private static final int MOTE_LIFE = 80;
     private final Font font;
