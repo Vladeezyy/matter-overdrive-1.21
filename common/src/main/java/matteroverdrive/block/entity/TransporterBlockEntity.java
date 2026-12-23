@@ -165,10 +165,15 @@ public class TransporterBlockEntity extends MachineBlockEntity {
     @Override
     protected boolean tickMachine(boolean redstoneAllows) {
         ServerLevel level = (ServerLevel) getLevel();
+        TransportLocation target = getSelected();
+        // the entity search last: an idle transporter costs nothing
+        if (!redstoneAllows || energy.getEnergy() <= getEnergyDrain() || !isLocationValid(target)) {
+            transportTimer = 0;
+            return false;
+        }
         List<Entity> entities = level.getEntitiesOfClass(Entity.class, new AABB(getBlockPos()).expandTowards(0, 1, 0),
                 e -> !e.isSpectator() && !e.isPassenger());
-        TransportLocation target = getSelected();
-        if (!redstoneAllows || entities.isEmpty() || energy.getEnergy() <= getEnergyDrain() || !isLocationValid(target)) {
+        if (entities.isEmpty()) {
             transportTimer = 0;
             return false;
         }
