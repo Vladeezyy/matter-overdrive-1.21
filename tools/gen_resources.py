@@ -575,7 +575,7 @@ def obj_model(name, materials, shift_y=False, hidden=(), particle="base", tints=
     w(A / "models/block" / f"{name}.json", model)
 
 
-for tex in ["pattern_storage", "replicator", "vent", "network_router", "network_switch", "holo_monitor", "pattern_monitor_holo"]:
+for tex in ["pattern_storage", "replicator", "vent", "network_router", "network_switch", "holo_monitor"]:
     cp(ref / "textures/blocks" / f"{tex}.png", A / "textures/block" / f"{tex}.png")
 # 1.7.10 RendererBlockPatternStorage: pattern_storage + vents; the drive group was drawn by the tile renderer.
 obj_model("pattern_storage", {"pattern_storage": "pattern_storage", "Vents": "vent", "drive": "pattern_storage"},
@@ -618,13 +618,15 @@ def quad(frm, to, uv, tex, cull=None):
 screen = [quad([0, 8, 10.99], [8, 16, 10.99], [0, 0, 2, 2], "#screen"), quad([8, 8, 10.99], [16, 16, 10.99], [14, 0, 16, 2], "#screen"),
           quad([0, 0, 10.99], [8, 8, 10.99], [0, 14, 2, 16], "#screen"), quad([8, 0, 10.99], [16, 8, 10.99], [14, 14, 16, 16], "#screen")]
 # the holo screen itself (glow, back, holo icon, pattern count) is drawn by MonitorRenderer like 1.7.10 TileEntityRendererMonitor
-cp(ref / "textures/blocks/pattern_monitor_holo_back.png", A / "textures/block/pattern_monitor_holo_back.png")
+# 17x17: outside the block atlas, where they would switch off its mipmaps
+cp(ref / "textures/blocks/pattern_monitor_holo.png", A / "textures/fx/pattern_monitor_holo.png")
+cp(ref / "textures/blocks/pattern_monitor_holo_back.png", A / "textures/fx/pattern_monitor_holo_back.png")
 cp(ref / "textures/fx/holo_monitor_glow.png", A / "textures/fx/holo_monitor_glow.png")
 body = {"from": [0, 0, 11], "to": [16, 16, 16], "faces": {d: {"texture": "#base"} for d in ["south", "east", "west", "up", "down"]}
         | {"south": {"texture": "#port"}}}
 w(A / "models/block/pattern_monitor.json", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {
     "base": f"{MOD}:block/base", "port": f"{MOD}:block/network_port", "screen": f"{MOD}:block/holo_monitor",
-    "holo": f"{MOD}:block/pattern_monitor_holo", "particle": f"{MOD}:block/base"}, "elements": [body] + screen})
+    "particle": f"{MOD}:block/base"}, "elements": [body] + screen})
 facing_blockstate("pattern_monitor", f"{MOD}:block/pattern_monitor")
 
 for tex in ["refresh", "request"]:
@@ -1322,12 +1324,12 @@ for icon in ["home_icon", "ammo", "android_slot_arms", "list", "grid", "sort_ran
 
 # --- phase 7q: contract market ------------------------------------------------------------------------------
 # 1.7.10 BlockContractMarket is a BlockMonitor like the pattern monitor; its TESR drew contract_station_holo
-cp(ref / "textures/blocks/contract_station_holo.png", A / "textures/block/contract_station_holo.png")
+cp(ref / "textures/blocks/contract_station_holo.png", A / "textures/fx/contract_station_holo.png")
 # 1.7.10 GuiQuestPreview background
 cp(ref / "textures/gui/contract.png", A / "textures/gui/contract.png")
 w(A / "models/block/contract_market.json", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {
     "base": f"{MOD}:block/base", "port": f"{MOD}:block/base", "screen": f"{MOD}:block/holo_monitor",
-    "holo": f"{MOD}:block/contract_station_holo", "particle": f"{MOD}:block/base"}, "elements": [body] + screen})
+    "particle": f"{MOD}:block/base"}, "elements": [body] + screen})
 facing_blockstate("contract_market", f"{MOD}:block/contract_market")
 w(D / "loot_table/blocks/contract_market.json", self_drop("contract_market"))
 for tag in ["mineable/pickaxe", "needs_iron_tool"]:

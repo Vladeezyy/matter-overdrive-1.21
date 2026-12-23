@@ -5,7 +5,6 @@
     "base": "matteroverdrive:block/base",
     "port": "matteroverdrive:block/base",
     "screen": "matteroverdrive:block/holo_monitor",
-    "holo": "matteroverdrive:block/contract_station_holo",
     "particle": "matteroverdrive:block/base"
   },
   "elements": [
