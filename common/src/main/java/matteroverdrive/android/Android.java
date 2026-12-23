@@ -195,7 +195,7 @@ public final class Android {
                     player.getFoodData().eat(extracted / ENERGY_FOOD_MULTIPLY, 0);
                 }
                 removeOutOfPower(player);
-                if (REMOVE_POTION_EFFECTS && !player.getActiveEffects().isEmpty()) player.removeAllEffects();
+                if (REMOVE_POTION_EFFECTS) removeEffects(player, data);
             } else {
                 manageOutOfPower(server);
             }
@@ -214,6 +214,20 @@ public final class Android {
         }
         manageTurning(server, data);
         if (data.dirty && player.tickCount % 10 == 0) sync(player);
+    }
+
+    /** Every potion effect except the android's own night vision (taken off and put back, it cost two packets a tick). */
+    private static void removeEffects(Player player, AndroidData data) {
+        var effects = player.getActiveEffects();
+        if (effects.isEmpty()) return;
+        boolean keep = data.getFlag(StatImpls.NightVision.KEY) && player.hasEffect(MobEffects.NIGHT_VISION);
+        if (!keep) {
+            player.removeAllEffects();
+        } else if (effects.size() > 1) {
+            for (MobEffectInstance effect : java.util.List.copyOf(effects)) {
+                if (effect.getEffect() != MobEffects.NIGHT_VISION) player.removeEffect(effect.getEffect());
+            }
+        }
     }
 
     /** 1.7.10 manageEquipmentAttributeModifiers: each fitted bionic part adds its attribute modifiers (one id per slot). */

@@ -97,7 +97,18 @@ public class BionicPartItem extends Item {
         return mods;
     }
 
+    private static final java.util.Map<String, Identifier[]> MODIFIER_IDS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Asked for every slot and suffix each tick of an android: built once. */
     public static Identifier modifierId(int slot, String suffix) {
+        return MODIFIER_IDS.computeIfAbsent(suffix, s -> {
+            Identifier[] ids = new Identifier[matteroverdrive.android.AndroidData.SLOT_OTHER + 1];
+            for (int i = 0; i < ids.length; i++) ids[i] = createModifierId(i, s);
+            return ids;
+        })[slot];
+    }
+
+    private static Identifier createModifierId(int slot, String suffix) {
         return suffix.isEmpty() ? modifierId(slot) : Identifier.fromNamespaceAndPath(MatterOverdrive.MODID, "bionic_part_" + slot + "_" + suffix);
     }
 

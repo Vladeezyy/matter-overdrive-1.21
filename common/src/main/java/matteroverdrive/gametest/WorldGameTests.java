@@ -20,6 +20,8 @@ final class WorldGameTests {
         MOGameTests.add("matter_container", 20, false, WorldGameTests::matterContainer);
         MOGameTests.add("portable_decomposer", 20, false, WorldGameTests::portableDecomposer);
         MOGameTests.add("transporter", 120, false, WorldGameTests::transporter);
+        MOGameTests.add("menu_data_as_shorts", 20, false, WorldGameTests::menuDataAsShorts);
+        MOGameTests.add("connected_textures", 20, false, WorldGameTests::connectedTextures);
         MOGameTests.add("android_spawner", 60, false, WorldGameTests::androidSpawner);
     }
 
@@ -48,6 +50,53 @@ final class WorldGameTests {
         sheep2.setColor(DyeColor.YELLOW);
         var lamb = sheep.getBreedOffspring(level, sheep2);
         check(helper, lamb instanceof FailedSheep && lamb.getColor() == DyeColor.ORANGE, "lamb " + lamb);
+        helper.succeed();
+    }
+
+    /** The menu's energy and capacity survive vanilla's packet, which sends every value as a signed short. */
+    private static void menuDataAsShorts(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        helper.setBlock(new BlockPos(2, 2, 2), matteroverdrive.init.MOBlocks.DECOMPOSER.get());
+        var machine = (matteroverdrive.machine.MachineBlockEntity) helper.getLevel().getBlockEntity(pos);
+        for (int amount : new int[] {0, 32767, 32768, 40000, 65535, 65536, 512000}) {
+            machine.getEnergy().set(amount);
+            var data = machine.dataAccess;
+            int energy = matteroverdrive.menu.MachineMenu.join((short) data.get(0), (short) data.get(1));
+            int capacity = matteroverdrive.menu.MachineMenu.join((short) data.get(2), (short) data.get(3));
+            check(helper, energy == amount && capacity == 512000, "energy " + energy + " / " + capacity + " for " + amount);
+        }
+        helper.succeed();
+    }
+
+    /** Tritanium glass and holo signs join with their neighbours, also blocks saved before they had connections. */
+    private static void connectedTextures(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var glass = matteroverdrive.init.MODecorative.FORCE_GLASS.get();
+        var up = net.minecraft.world.level.block.PipeBlock.UP;
+        var east = net.minecraft.world.level.block.PipeBlock.EAST;
+        var west = net.minecraft.world.level.block.PipeBlock.WEST;
+        // flag 2: no shape updates, as in a world saved before the fix
+        for (int x = 1; x <= 3; x++) level.setBlock(helper.absolutePos(new BlockPos(x, 2, 2)), glass.defaultBlockState(), 2);
+        helper.setBlock(new BlockPos(1, 3, 2), glass);
+        var first = level.getBlockState(helper.absolutePos(new BlockPos(1, 2, 2)));
+        var middle = level.getBlockState(helper.absolutePos(new BlockPos(2, 2, 2)));
+        var last = level.getBlockState(helper.absolutePos(new BlockPos(3, 2, 2)));
+        check(helper, first.getValue(up) && first.getValue(east) && !first.getValue(west), "first glass " + first);
+        check(helper, middle.getValue(east) && middle.getValue(west) && !middle.getValue(up), "middle glass " + middle);
+        check(helper, last.getValue(west) && !last.getValue(east), "last glass " + last);
+
+        var sign = matteroverdrive.init.MOBlocks.HOLO_SIGN.get();
+        var left = matteroverdrive.block.HoloSignBlock.LEFT;
+        var right = matteroverdrive.block.HoloSignBlock.RIGHT;
+        for (int x = 1; x <= 2; x++) helper.setBlock(new BlockPos(x, 2, 6), net.minecraft.world.level.block.Blocks.STONE);
+        // facing north: the reader looks south, so the eastern sign is the left one
+        for (int x = 1; x <= 2; x++) helper.setBlock(new BlockPos(x, 2, 5), sign);
+        BlockPos westSign = helper.absolutePos(new BlockPos(1, 2, 5)), eastSign = helper.absolutePos(new BlockPos(2, 2, 5));
+        check(helper, level.getBlockState(westSign).getValue(left) && !level.getBlockState(westSign).getValue(right),
+                "west sign " + level.getBlockState(westSign));
+        helper.setBlock(new BlockPos(1, 2, 6), net.minecraft.world.level.block.Blocks.AIR);
+        check(helper, level.getBlockState(westSign).isAir(), "a sign stays without its wall");
+        check(helper, !level.getBlockState(eastSign).getValue(right), "east sign " + level.getBlockState(eastSign));
         helper.succeed();
     }
 
