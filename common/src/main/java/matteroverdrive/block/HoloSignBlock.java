@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -29,21 +31,36 @@ import java.util.function.Consumer;
 
 /**
  * 1.7.10 BlockHoloSign: a 2 px panel on a wall that shows editable holographic text (no collision, pops off without a
- * wall behind it). Right-click to edit the text.
+ * wall behind it). Right-click to edit the text. Signs next to each other join into one panel.
  */
-public class HoloSignBlock extends HorizontalDirectionalBlock implements EntityBlock {
+public class HoloSignBlock extends HorizontalDirectionalBlock implements EntityBlock, ConnectedTexture {
+    public static final BooleanProperty UP = BlockStateProperties.UP;
+    public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
+    /** Left and right as seen by the reader. */
+    public static final BooleanProperty LEFT = BooleanProperty.create("left");
+    public static final BooleanProperty RIGHT = BooleanProperty.create("right");
     /** Set by the client: opens the text editor for the sign at this position. */
     public static Consumer<BlockPos> openEditor = pos -> {};
 
     public HoloSignBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
+                .setValue(UP, false).setValue(DOWN, false).setValue(LEFT, false).setValue(RIGHT, false));
     }
 
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, UP, DOWN, LEFT, RIGHT);
+    }
+
+    @Override
+    public BlockState connect(BlockState state, Direction side, boolean connected) {
+        if (side == Direction.UP) return state.setValue(UP, connected);
+        if (side == Direction.DOWN) return state.setValue(DOWN, connected);
+        if (side == state.getValue(FACING).getClockWise()) return state.setValue(LEFT, connected);
+        if (side == state.getValue(FACING).getCounterClockWise()) return state.setValue(RIGHT, connected);
+        return state;
     }
 
     @Override
@@ -66,7 +83,8 @@ public class HoloSignBlock extends HorizontalDirectionalBlock implements EntityB
         Direction face = context.getClickedFace();
         Direction facing = face.getAxis().isHorizontal() ? face : context.getHorizontalDirection().getOpposite();
         BlockState state = defaultBlockState().setValue(FACING, facing);
-        return state.canSurvive(context.getLevel(), context.getClickedPos()) ? state : null;
+        return state.canSurvive(context.getLevel(), context.getClickedPos())
+                ? ConnectedTexture.connectAll(state, context.getLevel(), context.getClickedPos()) : null;
     }
 
     /** 1.7.10 onNeighborBlockChange: needs a solid block behind the panel. */
@@ -80,7 +98,7 @@ public class HoloSignBlock extends HorizontalDirectionalBlock implements EntityB
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                      BlockPos neighborPos, BlockState neighbor, RandomSource random) {
         return direction == state.getValue(FACING).getOpposite() && !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState()
-                : super.updateShape(state, level, ticks, pos, direction, neighborPos, neighbor, random);
+                : ConnectedTexture.connectAll(state, level, pos);
     }
 
     @Override
