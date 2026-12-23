@@ -1,6 +1,7 @@
 package matteroverdrive.world;
 
 import matteroverdrive.MatterOverdrive;
+import matteroverdrive.block.ConnectedTexture;
 import matteroverdrive.block.entity.HoloSignBlockEntity;
 import matteroverdrive.block.entity.TritaniumCrateBlockEntity;
 import matteroverdrive.block.entity.WeaponStationBlockEntity;
@@ -9,6 +10,7 @@ import matteroverdrive.init.MOEntities;
 import matteroverdrive.init.MOStructures;
 import matteroverdrive.item.weapon.WeaponFactory;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -81,7 +83,7 @@ public class ImageStructurePiece extends StructurePiece {
                     if (!chunkBox.isInside(pos)) continue;
                     BuildingTemplate.Entry entry = t.at(x, y, z);
                     if (entry == null) continue;
-                    BlockState state = pick(entry, pos);
+                    BlockState state = connected(t, x, y, z, pick(entry, pos));
                     level.setBlock(pos, state, 2);
                     placed(level, entry, pos.immutable(), positional(pos));
                 }
@@ -96,6 +98,19 @@ public class ImageStructurePiece extends StructurePiece {
         if (n == 1) return entry.states().get(0);
         RandomSource r = entry.noise() ? positional(pos) : RandomSource.create(seed ^ entry.group() * 0x9E3779B97F4A7C15L);
         return entry.states().get(r.nextInt(n));
+    }
+
+    /** Glass and signs join inside the building (world generation runs no shape updates). */
+    private BlockState connected(BuildingTemplate t, int x, int y, int z, BlockState state) {
+        if (!(state.getBlock() instanceof ConnectedTexture block)) return state;
+        for (Direction side : Direction.values()) {
+            int nx = x + side.getStepX(), ny = y + side.getStepY(), nz = z + side.getStepZ();
+            if (nx < 0 || ny < 0 || nz < 0 || nx >= t.width() || ny >= t.height() || nz >= t.depth()) continue;
+            BuildingTemplate.Entry neighbor = t.at(nx, ny, nz);
+            BlockPos pos = new BlockPos(boundingBox.minX() + nx, boundingBox.minY() + ny, boundingBox.minZ() + nz);
+            state = block.connect(state, side, neighbor != null && pick(neighbor, pos).is(state.getBlock()));
+        }
+        return state;
     }
 
     private RandomSource positional(BlockPos pos) {
