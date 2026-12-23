@@ -16,7 +16,7 @@ translations (English and Russian; the port adds Ukrainian, German, Spanish and 
 speakers). The 1.7.10 source (0.4.2) is the specification.
 
 **Download:** [CurseForge](https://www.curseforge.com/minecraft/mc-mods/matter-overdrive-unofficial-port) ·
-[GitHub release 1.0.3 for 1.20.1](https://github.com/Vladeezyy/matter-overdrive-1.21/releases/tag/v1.0.3-1.20.1)
+[GitHub release 1.0.4](https://github.com/Vladeezyy/matter-overdrive-1.21/releases/tag/v1.0.4)
 
 ## Status
 Everything from the original is ported:
