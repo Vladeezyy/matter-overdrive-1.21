@@ -1,7 +1,196 @@
 {
   "variants": {
-    "": {
+    "down=false,east=false,north=false,south=false,up=false,west=false": {
       "model": "matteroverdrive:block/force_glass"
+    },
+    "down=false,east=true,north=false,south=false,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/1"
+    },
+    "down=false,east=false,north=false,south=false,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/2"
+    },
+    "down=false,east=true,north=false,south=false,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/3"
+    },
+    "down=false,east=false,north=false,south=true,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/4"
+    },
+    "down=false,east=true,north=false,south=true,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/5"
+    },
+    "down=false,east=false,north=false,south=true,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/6"
+    },
+    "down=false,east=true,north=false,south=true,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/7"
+    },
+    "down=false,east=false,north=true,south=false,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/8"
+    },
+    "down=false,east=true,north=true,south=false,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/9"
+    },
+    "down=false,east=false,north=true,south=false,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/10"
+    },
+    "down=false,east=true,north=true,south=false,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/11"
+    },
+    "down=false,east=false,north=true,south=true,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/12"
+    },
+    "down=false,east=true,north=true,south=true,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/13"
+    },
+    "down=false,east=false,north=true,south=true,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/14"
+    },
+    "down=false,east=true,north=true,south=true,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/15"
+    },
+    "down=false,east=false,north=false,south=false,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/16"
+    },
+    "down=false,east=true,north=false,south=false,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/17"
+    },
+    "down=false,east=false,north=false,south=false,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/18"
+    },
+    "down=false,east=true,north=false,south=false,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/19"
+    },
+    "down=false,east=false,north=false,south=true,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/20"
+    },
+    "down=false,east=true,north=false,south=true,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/21"
+    },
+    "down=false,east=false,north=false,south=true,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/22"
+    },
+    "down=false,east=true,north=false,south=true,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/23"
+    },
+    "down=false,east=false,north=true,south=false,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/24"
+    },
+    "down=false,east=true,north=true,south=false,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/25"
+    },
+    "down=false,east=false,north=true,south=false,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/26"
+    },
+    "down=false,east=true,north=true,south=false,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/27"
+    },
+    "down=false,east=false,north=true,south=true,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/28"
+    },
+    "down=false,east=true,north=true,south=true,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/29"
+    },
+    "down=false,east=false,north=true,south=true,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/30"
+    },
+    "down=false,east=true,north=true,south=true,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/31"
+    },
+    "down=true,east=false,north=false,south=false,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/32"
+    },
+    "down=true,east=true,north=false,south=false,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/33"
+    },
+    "down=true,east=false,north=false,south=false,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/34"
+    },
+    "down=true,east=true,north=false,south=false,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/35"
+    },
+    "down=true,east=false,north=false,south=true,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/36"
+    },
+    "down=true,east=true,north=false,south=true,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/37"
+    },
+    "down=true,east=false,north=false,south=true,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/38"
+    },
+    "down=true,east=true,north=false,south=true,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/39"
+    },
+    "down=true,east=false,north=true,south=false,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/40"
+    },
+    "down=true,east=true,north=true,south=false,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/41"
+    },
+    "down=true,east=false,north=true,south=false,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/42"
+    },
+    "down=true,east=true,north=true,south=false,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/43"
+    },
+    "down=true,east=false,north=true,south=true,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/44"
+    },
+    "down=true,east=true,north=true,south=true,up=false,west=false": {
+      "model": "matteroverdrive:block/force_glass/45"
+    },
+    "down=true,east=false,north=true,south=true,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/46"
+    },
+    "down=true,east=true,north=true,south=true,up=false,west=true": {
+      "model": "matteroverdrive:block/force_glass/47"
+    },
+    "down=true,east=false,north=false,south=false,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/48"
+    },
+    "down=true,east=true,north=false,south=false,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/49"
+    },
+    "down=true,east=false,north=false,south=false,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/50"
+    },
+    "down=true,east=true,north=false,south=false,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/51"
+    },
+    "down=true,east=false,north=false,south=true,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/52"
+    },
+    "down=true,east=true,north=false,south=true,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/53"
+    },
+    "down=true,east=false,north=false,south=true,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/54"
+    },
+    "down=true,east=true,north=false,south=true,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/55"
+    },
+    "down=true,east=false,north=true,south=false,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/56"
+    },
+    "down=true,east=true,north=true,south=false,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/57"
+    },
+    "down=true,east=false,north=true,south=false,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/58"
+    },
+    "down=true,east=true,north=true,south=false,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/59"
+    },
+    "down=true,east=false,north=true,south=true,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/60"
+    },
+    "down=true,east=true,north=true,south=true,up=true,west=false": {
+      "model": "matteroverdrive:block/force_glass/61"
+    },
+    "down=true,east=false,north=true,south=true,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/62"
+    },
+    "down=true,east=true,north=true,south=true,up=true,west=true": {
+      "model": "matteroverdrive:block/force_glass/63"
     }
   }
 }
