@@ -255,7 +255,8 @@ public final class DevScene {
             if (p.serverLevel().getBlockEntity(sign) instanceof matteroverdrive.block.entity.HoloSignBlockEntity holo) {
                 holo.setText("Matter\nOverdrive\n1.21.10");
             }
-            p.teleportTo(p.serverLevel(), origin.getX() + 0.5, origin.getY() + 1, origin.getZ() - 4.5, Set.of(), 0f, 10f, false);
+            connectedTextures(p.serverLevel(), origin);
+            p.teleportTo(p.serverLevel(), origin.getX() + 0.5, origin.getY() + 1, origin.getZ() - 4.5, Set.of(), 0f, 0f, false);
         }));
         at(568, mc -> shot(mc, "decorative"));
         // 7b: rogue androids of each level (one legendary), melee and ranged
@@ -1880,4 +1881,18 @@ public final class DevScene {
     }
 
     private DevScene() {}
+
+    /** Above the decorative wall: 4x3 tritanium glass with a block in front of it, and 3x2 holo signs. */
+    private static void connectedTextures(net.minecraft.world.level.Level level, BlockPos origin) {
+        var glass = matteroverdrive.init.MODecorative.FORCE_GLASS.get().defaultBlockState();
+        for (int x = -5; x <= -2; x++) for (int y = 3; y <= 5; y++) level.setBlockAndUpdate(origin.offset(x, y, 3), glass);
+        level.setBlockAndUpdate(origin.offset(-2, 3, 2), glass);
+        for (int x = 0; x <= 2; x++) for (int y = 3; y <= 4; y++) {
+            level.setBlockAndUpdate(origin.offset(x, y, 3), matteroverdrive.init.MODecorative.TRITANIUM_PLATE.get().defaultBlockState());
+            level.setBlockAndUpdate(origin.offset(x, y, 2), MOBlocks.HOLO_SIGN.get().defaultBlockState());
+            if (y == 4 && x > 0 && level.getBlockEntity(origin.offset(x, y, 2)) instanceof matteroverdrive.block.entity.HoloSignBlockEntity holo) {
+                holo.setText(x == 2 ? "03" : "CORRIDOR");
+            }
+        }
+    }
 }

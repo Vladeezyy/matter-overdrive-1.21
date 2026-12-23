@@ -112,20 +112,25 @@ public abstract class MachineMenu<T extends MachineBlockEntity> extends Abstract
         return false;
     }
 
+    /** Two synced halves of an int. Vanilla's packet carries signed shorts, so the low half arrives negative from 32768 up. */
+    public static int join(int low, int high) {
+        return low & 0xFFFF | high << 16;
+    }
+
     public int getEnergy() {
-        return data.get(0) | data.get(1) << 16;
+        return join(data.get(0), data.get(1));
     }
 
     public int getCapacity() {
-        return data.get(2) | data.get(3) << 16;
+        return join(data.get(2), data.get(3));
     }
 
     public int getMatter() {
-        return data.get(7) | data.get(8) << 16;
+        return join(data.get(7), data.get(8));
     }
 
     public int getMatterCapacity() {
-        return data.get(9) | data.get(10) << 16;
+        return join(data.get(9), data.get(10));
     }
 
     public float getProgress() {
