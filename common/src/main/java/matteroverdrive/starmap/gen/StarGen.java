@@ -8,7 +8,6 @@ import java.util.Random;
 
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.starmap.Star;
-import net.minecraft.util.Mth;
 
 /** 1.7.10 StarGen: one per star type (7, weighted), radius / mass / temperature ranges, colour from temperature; star names. */
 public class StarGen implements SpaceBodyGen<Star> {
@@ -49,17 +48,17 @@ public class StarGen implements SpaceBodyGen<Star> {
         int red, green, blue;
         if (temperature <= 66) {
             red = 255;
-            green = Mth.clamp((int) (99.4708025861 * Math.log(temperature) - 161.1195681661), 0, 255);
+            green = Math.clamp((int) (99.4708025861 * Math.log(temperature) - 161.1195681661), 0, 255);
         } else {
-            red = Mth.clamp((int) (329.698727446 * Math.pow(temperature - 60, -0.1332047592)), 0, 255);
-            green = Mth.clamp((int) (288.1221695283 * Math.pow(temperature - 60, -0.0755148492)), 0, 255);
+            red = Math.clamp((int) (329.698727446 * Math.pow(temperature - 60, -0.1332047592)), 0, 255);
+            green = Math.clamp((int) (288.1221695283 * Math.pow(temperature - 60, -0.0755148492)), 0, 255);
         }
         if (temperature >= 66) {
             blue = 255;
         } else if (temperature <= 19) {
             blue = 0;
         } else {
-            blue = Mth.clamp((int) (138.5177312231 * Math.log(temperature - 10) - 305.0447927307), 0, 255);
+            blue = Math.clamp((int) (138.5177312231 * Math.log(temperature - 10) - 305.0447927307), 0, 255);
         }
         return 0xFF000000 | red << 16 | green << 8 | blue;
     }

@@ -153,7 +153,7 @@ public class AndroidStationMenu extends MachineMenu<AndroidStationBlockEntity> {
         public final int part;
 
         PartSlot(Container container, int part) {
-            super(container, part, PART_POS[part][0], PART_POS[part][1]);
+            super(container, part, PART_POS[part][0], PART_POS[part][1], Section.EQUIPMENT);
             this.part = part;
         }
 

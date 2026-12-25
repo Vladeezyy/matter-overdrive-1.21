@@ -30,7 +30,6 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
@@ -38,9 +37,10 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -65,24 +65,25 @@ public final class MatterOverdriveFabricClient implements ClientModInitializer {
         // the star map screen's hologram (1.21.6+ GUI: a picture-in-picture renderer)
         net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(context ->
                 new matteroverdrive.client.starmap.StarMapPipRenderer());
-        // 1.21.4+: the select properties of the client item definitions (vanilla registers its own the same way)
-        MOClient.registerSelectProperties(net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER::put);
+        // 26.4: item model property types, screens and renderers are registries
+        MOClient.registerSelectProperties((id, type) -> Registry.register(BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, id, type));
         MOClient.registerScreens(new MOClient.Screens() {
             @Override
             public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> type, MOClient.ScreenFactory<M, U> factory) {
-                MenuScreens.register(type, factory::create);
+                MenuScreens.ScreenConstructor<M, U> constructor = factory::create;
+                Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), constructor);
             }
         });
         MOClient.registerRenderers(new MOClient.Renderers() {
             @Override
             public <E extends Entity> void entity(EntityType<? extends E> type, EntityRendererProvider<E> provider) {
-                EntityRendererRegistry.register(type, provider);
+                Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
             }
 
             @Override
             public <T extends BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void blockEntity(
                     BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider) {
-                BlockEntityRenderers.register(type, provider);
+                Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
             }
         });
         MOClient.registerLayers((location, definition) -> ModelLayerRegistry.registerModelLayer(location, definition::get));
@@ -90,7 +91,7 @@ public final class MatterOverdriveFabricClient implements ClientModInitializer {
         MOClient.registerKeyCategories(category -> net.minecraft.client.KeyMapping.Category.register(category.id()));
         MOClient.registerKeys(KeyMappingHelper::registerKeyMapping);
         // Matter Plasma (1.7.10 matter_plasma_still / _flowing)
-        FluidRenderingRegistry.register(MOFluids.MATTER_PLASMA.get(), MOFluids.MATTER_PLASMA_FLOWING.get(), MOClient.matterPlasmaModel());
+        FluidRenderingRegistry.register(MOFluids.MATTER_PLASMA.get(), MOClient.matterPlasmaModel());
         // 1.7.10 ModelTritaniumArmor with the layer textures of TritaniumArmorItem.getArmorTexture
         // as vanilla's armor layer and NeoForge: the armor model poses itself from the render state (copying the context
         // model's transforms tilted the armor stands' sleeves and lost the player's leggings)

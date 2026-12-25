@@ -11,7 +11,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -86,7 +85,7 @@ public final class Android {
             extracted = battery.extractEnergy(amount, simulate);
         } else {
             extracted = Math.min(Math.min(data.energy, amount), BUILTIN_ENERGY_TRANSFER);
-            if (!simulate) data.energy = Mth.clamp(data.energy - extracted, 0, AndroidData.MAX_ENERGY);
+            if (!simulate) data.energy = Math.clamp(data.energy - extracted, 0, AndroidData.MAX_ENERGY);
         }
         if (extracted > 0 && !simulate) data.dirty = true;
         return extracted;

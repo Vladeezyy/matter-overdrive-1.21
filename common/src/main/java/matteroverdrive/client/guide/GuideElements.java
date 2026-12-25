@@ -1,5 +1,7 @@
 package matteroverdrive.client.guide;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,10 +23,8 @@ import static matteroverdrive.client.guide.GuideElement.uni;
 import static matteroverdrive.client.guide.GuideElement.uniWidth;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -306,7 +306,7 @@ public final class GuideElements {
             float scale = (float) maxWidth / Math.max(imageWidth, maxWidth);
             int w = (int) (imageWidth * scale), h = (int) (imageHeight * scale);
             int ix = textAlign == 1 ? width / 2 - w / 2 : 0;
-            ctx.g.blit(RenderPipelines.GUI_TEXTURED, location, x + ix + marginLeft, y + marginTop, 0, 0, w, h, w, h, color);
+            ctx.g.blit(GuiPipeline.TEXTURED, location, x + ix + marginLeft, y + marginTop, 0, 0, w, h, w, h, color);
         }
     }
 
@@ -322,7 +322,7 @@ public final class GuideElements {
             } else if (!entry.icons().isEmpty()) {
                 int index = element.hasAttribute("index") ? Integer.parseInt(element.getAttribute("index"))
                         : (int) (Math.random() * entry.icons().size());
-                stack = entry.icons().get(Mth.clamp(index, 0, entry.icons().size() - 1));
+                stack = entry.icons().get(Math.clamp(index, 0, entry.icons().size() - 1));
             }
             if (element.hasAttribute("size")) size = Float.parseFloat(element.getAttribute("size"));
             this.width = this.height = (int) (16 * size);
@@ -351,7 +351,7 @@ public final class GuideElements {
         public void draw(Context ctx, int x, int y, int width) {
             int rx = textAlign == 1 ? x + marginLeft + this.width / 2 - 110 / 2 : x + marginLeft;
             int ry = y + marginTop;
-            ctx.g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, rx + 8, ry + 8, 0, 0, 96, 96, 48, 48, 48, 48, COLOR_MATTER);
+            ctx.g.blit(GuiPipeline.TEXTURED, BACKGROUND, rx + 8, ry + 8, 0, 0, 96, 96, 48, 48, 48, 48, COLOR_MATTER);
             List<List<ItemStack>> grid = output == null ? null : GuideRecipes.get(output.getItem());
             if (grid == null) return;
             long time = Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime();
@@ -434,12 +434,12 @@ public final class GuideElements {
             if (maxDepth >= 0) g.text(font(), uni(maxDepth + "-"), x + 8, y + 8 + (int) (46 * maxPercent), COLOR_HOLO_GREEN, false);
             if (minDepth > 0) g.text(font(), uni(minDepth + "-"), x + 8, y + 8 + (int) (46 * minPercent), COLOR_HOLO_GREEN, false);
             int tx = x + marginLeft + 20, ty = y + marginTop + 8;
-            g.blit(RenderPipelines.GUI_TEXTURED, TERRAIN, tx, ty, 0, 0, 73, 53, 144, 105, 144, 105);
+            g.blit(GuiPipeline.TEXTURED, TERRAIN, tx, ty, 0, 0, 73, 53, 144, 105, 144, 105);
             // 1.7.10 used a stencil: the stripes only between the depths
             g.enableScissor(x + marginLeft + 24, ty + (int) (53 * maxPercent), x + marginLeft + 24 + 69, ty + (int) (53 * minPercent));
-            g.blit(RenderPipelines.GUI_TEXTURED, STRIPES, x + marginLeft + 24, ty, 0, 0, 69, 53, 137, 105, 137, 105);
+            g.blit(GuiPipeline.TEXTURED, STRIPES, x + marginLeft + 24, ty, 0, 0, 69, 53, 137, 105, 137, 105);
             g.disableScissor();
-            g.blit(RenderPipelines.GUI_TEXTURED, LENS, x + marginLeft + 69, y + marginTop + 16, 0, 0, 84, 41, 168, 82, 168, 82);
+            g.blit(GuiPipeline.TEXTURED, LENS, x + marginLeft + 69, y + marginTop + 16, 0, 0, 84, 41, 168, 82, 168, 82);
             drawStack(ctx, stack, x + marginLeft + 123, y + marginTop + 21, 1.5f);
         }
     }
@@ -459,7 +459,7 @@ public final class GuideElements {
 
         @Override
         public void draw(Context ctx, int x, int y, int width) {
-            ctx.g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x + marginLeft, y + marginTop, 0, 0, 115, 36, 230, 71, 230, 71);
+            ctx.g.blit(GuiPipeline.TEXTURED, BACKGROUND, x + marginLeft, y + marginTop, 0, 0, 115, 36, 230, 71, 230, 71);
             drawStack(ctx, from, x + marginLeft + 5, y + marginTop + 5, 1.5f);
             drawStack(ctx, to, x + marginLeft + 86, y + marginTop + 5, 1.5f);
         }

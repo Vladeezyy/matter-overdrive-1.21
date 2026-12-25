@@ -10,7 +10,6 @@ import matteroverdrive.init.MOSounds;
 import matteroverdrive.quest.PlayerQuests;
 import matteroverdrive.quest.Quest;
 import matteroverdrive.quest.QuestStack;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -111,11 +110,11 @@ public final class QuestHud {
         return ARGB.color(20 + (int) (235 * v), HOLO);
     }
 
-    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui.hud.isHidden()) return;
         Font font = mc.font;
-        float dt = delta.getGameTimeDeltaTicks();
+        float dt = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
         int sw = g.guiWidth(), sh = g.guiHeight();
         if (completedTime >= 0) {
             float v = value(completedTime, completedLength, FADE_IN, FADE_OUT);

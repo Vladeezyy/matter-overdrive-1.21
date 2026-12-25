@@ -18,7 +18,6 @@ import matteroverdrive.matter.ItemPattern;
 import matteroverdrive.matter.MatterRegistry;
 import matteroverdrive.menu.ReplicatorMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -160,7 +159,7 @@ public class ReplicatorBlockEntity extends MachineBlockEntity {
         if (shielding >= FULL_SHIELDING) return;
         BlockPos pos = getBlockPos();
         for (LivingEntity e : getLevel().getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(RADIATION_RANGE))) {
-            double d = 1 - Mth.clamp(Math.sqrt(e.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos))) / RADIATION_RANGE, 0, 1);
+            double d = 1 - Math.clamp(Math.sqrt(e.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos))) / RADIATION_RANGE, 0, 1);
             d *= FULL_SHIELDING - shielding;
             addEffect(e, MobEffects.NAUSEA, Math.pow(5, d));
             addEffect(e, MobEffects.WEAKNESS, Math.pow(10, d));

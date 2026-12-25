@@ -1,5 +1,7 @@
 package matteroverdrive.client.android;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.List;
 import java.util.Random;
 
@@ -10,14 +12,11 @@ import matteroverdrive.android.BioticStat;
 import matteroverdrive.android.BioticStats;
 import matteroverdrive.item.weapon.EnergyPackItem;
 import matteroverdrive.item.weapon.EnergyWeaponItem;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
@@ -38,7 +37,7 @@ public final class AndroidHud {
 
     /** Draws a whole texture of srcW x srcH scaled to w x h. */
     static void icon(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, int srcW, int srcH, int color) {
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0, 0, w, h, srcW, srcH, srcW, srcH, color);
+        g.blit(GuiPipeline.TEXTURED, tex, x, y, 0, 0, w, h, srcW, srcH, srcW, srcH, color);
     }
 
     private static Identifier elem(String name) {
@@ -60,7 +59,7 @@ public final class AndroidHud {
         return layer != VanillaLayer.TAB_LIST || Minecraft.getInstance().gui.screen() instanceof AbilityWheelScreen;
     }
 
-    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null || mc.gui.hud.isHidden()) return;
@@ -82,7 +81,7 @@ public final class AndroidHud {
 
     private static void renderStats(GuiGraphicsExtractor g, Font font, Player player, AndroidData data) {
         int x = 12, y = 12;
-        g.blit(RenderPipelines.GUI_TEXTURED, elem("android_bg_element"), x, y, 0, 0, 174, 11, 174, 11, BASE);
+        g.blit(GuiPipeline.TEXTURED, elem("android_bg_element"), x, y, 0, 0, 174, 11, 174, 11, BASE);
         y += 10;
         x += 5;
         double health = player.getHealth() / player.getAttributeBaseValue(Attributes.MAX_HEALTH);
@@ -107,7 +106,7 @@ public final class AndroidHud {
     }
 
     private static int iconWithPercent(GuiGraphicsExtractor g, Font font, String icon, double amount, int x, int y, int iconOffsetY, int from, int to, int size) {
-        return iconWithInfo(g, font, icon, Math.round(amount * 100) + "%", lerp(from, to, (float) Mth.clamp(amount, 0, 1)), x, y, iconOffsetY, size);
+        return iconWithInfo(g, font, icon, Math.round(amount * 100) + "%", lerp(from, to, (float) Math.clamp(amount, 0, 1)), x, y, iconOffsetY, size);
     }
 
     private static int iconWithInfo(GuiGraphicsExtractor g, Font font, String icon, String info, int color, int x, int y, int iconOffsetY, int size) {
@@ -141,7 +140,7 @@ public final class AndroidHud {
             int color = ARGB.color(255, stat.isEnabled(player, data, level) ? BASE : HOLO_RED);
             if (stat.isActive(player, data, level)) {
                 // first frame of the 4-frame active background
-                g.blit(RenderPipelines.GUI_TEXTURED, elem("android_feature_icon_bg_active"), pos[0], pos[1], 0, 0, 22, 22, 22, 22, 22, 88, color);
+                g.blit(GuiPipeline.TEXTURED, elem("android_feature_icon_bg_active"), pos[0], pos[1], 0, 0, 22, 22, 22, 22, 22, 88, color);
             } else {
                 icon(g, elem("android_feature_icon_bg"), pos[0], pos[1], 22, 22, 22, 22, color);
             }
@@ -152,7 +151,7 @@ public final class AndroidHud {
                 g.text(font, text, pos[0] + 22 - font.width(text), pos[1] + 22 - font.lineHeight - 1, ARGB.color(255, HOLO), false);
             }
         }
-        g.blit(RenderPipelines.GUI_TEXTURED, elem("android_bg_element"), right - 174, 12, 0, 0, 174, 11, 174, 11, BASE);
+        g.blit(GuiPipeline.TEXTURED, elem("android_bg_element"), right - 174, 12, 0, 0, 174, 11, 174, 11, BASE);
     }
 
     /** 1.7.10 AndroidHudBionicStats: six per row, filled from the right edge below the bar. */
@@ -191,7 +190,7 @@ public final class AndroidHud {
 
     private static void renderGlitch(GuiGraphicsExtractor g) {
         int u = (int) (RANDOM.nextGaussian() * 64), v = (int) (RANDOM.nextGaussian() * 64);
-        g.blit(RenderPipelines.GUI_TEXTURED, gui("glitch"), 0, 0, Math.abs(u), Math.abs(v), g.guiWidth(), g.guiHeight(), 1280 - 128, 720 - 128,
+        g.blit(GuiPipeline.TEXTURED, gui("glitch"), 0, 0, Math.abs(u), Math.abs(v), g.guiWidth(), g.guiHeight(), 1280 - 128, 720 - 128,
                 1280, 720, ARGB.color(160, 0xFFFFFF));
     }
 

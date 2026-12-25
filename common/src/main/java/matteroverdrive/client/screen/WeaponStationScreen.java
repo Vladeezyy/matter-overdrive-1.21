@@ -1,12 +1,13 @@
 package matteroverdrive.client.screen;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.Map;
 
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.init.MOItems;
 import matteroverdrive.menu.WeaponStationMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -63,7 +64,7 @@ public class WeaponStationScreen extends MachineScreen<WeaponStationMenu> {
             if (!menu.supportsSlot(module.moduleSlot)) {
                 g.fill(sx, sy, sx + 16, sy + 16, GREY);
             } else if (!slot.hasItem()) {
-                g.blit(RenderPipelines.GUI_TEXTURED, HOLO[module.moduleSlot], sx, sy, 0, 0, 16, 16, 16, 16, HOLO_COLOR);
+                g.blit(GuiPipeline.TEXTURED, HOLO[module.moduleSlot], sx, sy, 0, 0, 16, 16, 16, 16, HOLO_COLOR);
             }
         }
     }

@@ -100,11 +100,11 @@ public final class MODataComponents {
     /** 1.7.10 AndroidPartsFactory.addLegendaryAttributesToPart: a legendary part's "CustomAttributes". */
     public static final RegistryEntry<DataComponentType<?>, DataComponentType<matteroverdrive.item.android.BionicPartItem.Legendary>> LEGENDARY_PART =
             COMPONENTS.registerComponentType("legendary_part", b -> b.persistent(matteroverdrive.item.android.BionicPartItem.Legendary.CODEC)
-                    .networkSynchronized(ByteBufCodecs.fromCodec(matteroverdrive.item.android.BionicPartItem.Legendary.CODEC)));
+                    .networkSynchronized(ByteBufCodecs.fromCodec(matteroverdrive.item.android.BionicPartItem.Legendary.CODEC, net.minecraft.nbt.NbtAccounter::defaultQuota)));
     /** 1.7.10 WeaponFactory.modifyToLegendary: the CUSTOM_*_MULTIPLY stats. */
     public static final RegistryEntry<DataComponentType<?>, DataComponentType<matteroverdrive.item.weapon.WeaponFactory.Legendary>> LEGENDARY_WEAPON =
             COMPONENTS.registerComponentType("legendary_weapon", b -> b.persistent(matteroverdrive.item.weapon.WeaponFactory.Legendary.CODEC)
-                    .networkSynchronized(ByteBufCodecs.fromCodec(matteroverdrive.item.weapon.WeaponFactory.Legendary.CODEC)));
+                    .networkSynchronized(ByteBufCodecs.fromCodec(matteroverdrive.item.weapon.WeaponFactory.Legendary.CODEC, net.minecraft.nbt.NbtAccounter::defaultQuota)));
 
     /** Network flash drive: the matter network blocks it lists (1.7.10 "CONNECTIONS"). */
     public static final RegistryEntry<DataComponentType<?>, DataComponentType<List<net.minecraft.core.BlockPos>>> NETWORK_FILTER =
@@ -114,7 +114,7 @@ public final class MODataComponents {
     /** A machine carried as an item: its energy capacity / transfer and its matter (1.7.10 writeToDropItem). */
     public static final RegistryEntry<DataComponentType<?>, DataComponentType<matteroverdrive.machine.MachineStorage>> MACHINE_STORAGE =
             COMPONENTS.registerComponentType("machine_storage", b -> b.persistent(matteroverdrive.machine.MachineStorage.CODEC)
-                    .networkSynchronized(ByteBufCodecs.fromCodec(matteroverdrive.machine.MachineStorage.CODEC)));
+                    .networkSynchronized(ByteBufCodecs.fromCodec(matteroverdrive.machine.MachineStorage.CODEC, net.minecraft.nbt.NbtAccounter::defaultQuota)));
 
     private MODataComponents() {}
 }

@@ -1,9 +1,10 @@
 package matteroverdrive.client.screen;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import matteroverdrive.block.entity.ReplicatorBlockEntity;
 import matteroverdrive.menu.ReplicatorMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -26,7 +27,7 @@ public class ReplicatorScreen extends MachineScreen<ReplicatorMenu> {
         drawMatter(g, x + MATTER_X, y + BAR_Y);
         drawEnergy(g, x + ENERGY_X, y + BAR_Y);
         drawArrow(g, x + 32, y + 55, menu.getProgress());
-        g.blit(RenderPipelines.GUI_TEXTURED, SLOT_MAIN, x + PATTERN_X, y + PATTERN_Y, 0, 0, 37, 22, 37, 22);
+        g.blit(GuiPipeline.TEXTURED, SLOT_MAIN, x + PATTERN_X, y + PATTERN_Y, 0, 0, 37, 22, 37, 22);
         menu.getMachine().clientTask().ifPresent(task -> {
             ItemStack stack = task.pattern().toStack().copyWithCount(task.count());
             g.item(stack, x + PATTERN_X + 3, y + PATTERN_Y + 3);

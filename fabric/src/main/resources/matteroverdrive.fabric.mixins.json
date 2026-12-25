@@ -19,7 +19,8 @@
     "client.ItemInHandRendererMixin",
     "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",
-    "client.PlayerRendererMixin"
+    "client.PlayerRendererMixin",
+    "client.PlayerTabOverlayMixin"
   ],
   "injectors": {"defaultRequire": 1}
 }

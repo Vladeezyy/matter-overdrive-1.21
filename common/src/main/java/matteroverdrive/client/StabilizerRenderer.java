@@ -188,7 +188,7 @@ public class StabilizerRenderer implements BlockEntityRenderer<GravitationalStab
         int leftMargin = 10, sizeX = 80, sizeY = 80;
         int maxWidth = 0;
         for (String line : state.info) maxWidth = Math.max(maxWidth, font.width(line));
-        float scale = maxWidth > 0 ? Mth.clamp((float) sizeX / maxWidth, 0.02f, 4) : 1;
+        float scale = maxWidth > 0 ? Math.clamp((float) sizeX / maxWidth, 0.02f, 4) : 1;
         int lineHeight = (int) (font.lineHeight * scale);
         int height = 0;
         for (int i = 0; i < state.info.size(); i++) if (height + lineHeight < sizeY) height += lineHeight;
@@ -221,7 +221,7 @@ public class StabilizerRenderer implements BlockEntityRenderer<GravitationalStab
 
     /** glColor3d clamps to 0..1: a negative noise channel adds nothing. */
     private static int color(float r, float g, float b) {
-        return Mth.clamp((int) (r * 255), 0, 255) << 16 | Mth.clamp((int) (g * 255), 0, 255) << 8 | Mth.clamp((int) (b * 255), 0, 255);
+        return Math.clamp((int) (r * 255), 0, 255) << 16 | Math.clamp((int) (g * 255), 0, 255) << 8 | Math.clamp((int) (b * 255), 0, 255);
     }
 
     private static int mul(int rgb, double m) {

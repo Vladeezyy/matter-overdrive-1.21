@@ -89,9 +89,9 @@ public class AndroidSpawnerBlockEntity extends MachineBlockEntity {
     }
 
     public void setConfig(int maxSpawnAmount, int spawnRange, int spawnDelay, String team) {
-        this.maxSpawnAmount = Mth.clamp(maxSpawnAmount, 0, MAX_SPAWN_LIMIT);
-        this.spawnRange = Mth.clamp(spawnRange, 0, SPAWN_RANGE_LIMIT);
-        this.spawnDelay = Mth.clamp(spawnDelay, 0, SPAWN_DELAY_LIMIT);
+        this.maxSpawnAmount = Math.clamp(maxSpawnAmount, 0, MAX_SPAWN_LIMIT);
+        this.spawnRange = Math.clamp(spawnRange, 0, SPAWN_RANGE_LIMIT);
+        this.spawnDelay = Math.clamp(spawnDelay, 0, SPAWN_DELAY_LIMIT);
         this.team = team.length() > MAX_TEAM_LENGTH ? team.substring(0, MAX_TEAM_LENGTH) : team;
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -131,8 +131,8 @@ public class AndroidSpawnerBlockEntity extends MachineBlockEntity {
                 : MOEntities.RANGED_ROGUE_ANDROID.get().create(server, EntitySpawnReason.SPAWNER);
         if (android == null) return;
         BlockPos pos = worldPosition;
-        double x = pos.getX() + Mth.clamp(server.getRandom().nextGaussian(), 0, 1) * spawnRange;
-        double z = pos.getZ() + Mth.clamp(server.getRandom().nextGaussian(), 0, 1) * spawnRange;
+        double x = pos.getX() + Math.clamp(server.getRandom().nextGaussian(), 0, 1) * spawnRange;
+        double z = pos.getZ() + Math.clamp(server.getRandom().nextGaussian(), 0, 1) * spawnRange;
         int topY = Math.min(server.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)), pos.getY() + 3);
         android.snapTo(x, topY, z, server.getRandom().nextFloat() * 360, 0);
         // 1.7.10 getCanSpawnHere(true, true, true): not peaceful, no block collision, no liquid

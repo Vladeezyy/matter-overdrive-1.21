@@ -1,5 +1,7 @@
 package matteroverdrive.client.screen;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.block.entity.TransporterBlockEntity;
 import matteroverdrive.item.TransportFlashDriveItem;
@@ -11,7 +13,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -113,8 +114,8 @@ public class TransporterScreen extends MachineScreen<TransporterMenu> {
     @Override
     protected void renderHome(GuiGraphicsExtractor g, int x, int y, int mx, int my) {
         boolean home = menu.page == MachineMenu.Page.HOME;
-        name.visible = home;
-        for (EditBox box : coords) box.visible = home;
+        name.setVisible(home);
+        for (EditBox box : coords) box.setVisible(home);
         syncFields();
         List<TransportLocation> locations = machine().getLocations();
         g.fill(x + LIST_X, y + LIST_Y, x + LIST_X + LIST_W, y + LIST_Y + ROWS * ROW + 2, 0xFF1E2426);
@@ -135,13 +136,13 @@ public class TransporterScreen extends MachineScreen<TransporterMenu> {
         button(g, x, y, mx, my, REMOVE, "gui.matteroverdrive.transporter.remove", !locations.isEmpty());
         button(g, x, y, mx, my, IMPORT, "gui.matteroverdrive.transporter.import", canImport());
         button(g, x, y, mx, my, RESET, "gui.matteroverdrive.transporter.reset", !locations.isEmpty());
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, BUTTON_DARK, x + FIELD_X - 12, y + NAME_Y, 112, 16);
+        g.blitSprite(GuiPipeline.TEXTURED, BUTTON_DARK, x + FIELD_X - 12, y + NAME_Y, 112, 16);
         BlockPos me = machine().getBlockPos();
         int[] mine = {me.getX(), me.getY(), me.getZ()};
         for (int i = 0; i < 3; i++) {
             int fy = y + X_Y + i * 16;
             g.text(font, "XYZ".charAt(i) + ":", x + FIELD_X - 12, fy + 4, 0xFFFFFFFF, false);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, BUTTON_DARK, x + FIELD_X, fy, 40, 16);
+            g.blitSprite(GuiPipeline.TEXTURED, BUTTON_DARK, x + FIELD_X, fy, 40, 16);
             try {
                 int offset = Integer.parseInt(coords[i].getValue()) - mine[i];
                 g.text(font, (offset > 0 ? "+" : "") + offset, x + FIELD_X + 44, fy + 4, 0xFF8B9EA0, false);
@@ -155,7 +156,7 @@ public class TransporterScreen extends MachineScreen<TransporterMenu> {
 
     private void button(GuiGraphicsExtractor g, int x, int y, int mx, int my, int[] b, String key, boolean enabled) {
         boolean over = enabled && in(mx, my, b[0], b[1], b[2], b[3]);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, !enabled ? BUTTON_DARK : over ? BUTTON_OVER : BUTTON, x + b[0], y + b[1], b[2], b[3]);
+        g.blitSprite(GuiPipeline.TEXTURED, !enabled ? BUTTON_DARK : over ? BUTTON_OVER : BUTTON, x + b[0], y + b[1], b[2], b[3]);
         Component text = Component.translatable(key);
         g.text(font, text, x + b[0] + (b[2] - font.width(text)) / 2, y + b[1] + (b[3] - 8) / 2, enabled ? 0xFFFFFFFF : 0xFF8B9EA0, false);
     }

@@ -1,8 +1,9 @@
 package matteroverdrive.client.screen;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import matteroverdrive.menu.AnalyzerMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -23,7 +24,7 @@ public class AnalyzerScreen extends MachineScreen<AnalyzerMenu> {
 
     @Override
     protected void renderHome(GuiGraphicsExtractor g, int x, int y, int mx, int my) {
-        g.blit(RenderPipelines.GUI_TEXTURED, SCREEN, x + SCREEN_X, y + SCREEN_Y, 0, 0, 117, 47, 117, 47);
+        g.blit(GuiPipeline.TEXTURED, SCREEN, x + SCREEN_X, y + SCREEN_Y, 0, 0, 117, 47, 117, 47);
         int filled = Mth.floor(menu.getProgress() * BARS);
         long seed = menu.getMachine().getBlockPos().asLong();
         for (int i = 0; i < filled; i++) {

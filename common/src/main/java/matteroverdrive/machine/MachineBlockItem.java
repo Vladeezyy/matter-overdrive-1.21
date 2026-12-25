@@ -38,7 +38,7 @@ public class MachineBlockItem extends BlockItem {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Mth.clamp(Math.round(13f * energyFraction(stack)), 0, 13);
+        return Math.clamp(Math.round(13f * energyFraction(stack)), 0, 13);
     }
 
     @Override
@@ -49,6 +49,6 @@ public class MachineBlockItem extends BlockItem {
     private static float energyFraction(ItemStack stack) {
         MachineStorage storage = stack.get(MODataComponents.MACHINE_STORAGE.get());
         if (storage == null || storage.maxEnergy() <= 0) return 0;
-        return Mth.clamp(stack.getOrDefault(MODataComponents.ENERGY.get(), 0) / (float) storage.maxEnergy(), 0, 1);
+        return Math.clamp(stack.getOrDefault(MODataComponents.ENERGY.get(), 0) / (float) storage.maxEnergy(), 0, 1);
     }
 }

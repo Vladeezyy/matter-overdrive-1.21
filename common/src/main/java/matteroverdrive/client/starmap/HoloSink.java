@@ -1,10 +1,11 @@
 package matteroverdrive.client.starmap;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.resources.Identifier;
@@ -73,7 +74,7 @@ public interface HoloSink {
 
             @Override
             public void icon(PoseStack pose, Identifier texture, float x, float y, float w, float h, int rgb) {
-                g.blit(RenderPipelines.GUI_TEXTURED, texture, Math.round(x), Math.round(y), 0, 0, Math.round(w), Math.round(h),
+                g.blit(GuiPipeline.TEXTURED, texture, Math.round(x), Math.round(y), 0, 0, Math.round(w), Math.round(h),
                         Math.round(w), Math.round(h), 0xFF000000 | rgb);
             }
 

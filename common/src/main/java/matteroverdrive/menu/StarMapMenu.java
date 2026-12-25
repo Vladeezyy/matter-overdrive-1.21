@@ -31,9 +31,9 @@ public class StarMapMenu extends AbstractContainerMenu {
         Container planetSlots = new PlanetSlots();
         for (int i = 0; i < SLOTS; i++) addSlot(new StarMapSlot(planetSlots, i));
         for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 0, 0));
+            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 0, 0, Slot.Section.INVENTORY));
         }
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 0, 0));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 0, 0, Slot.Section.HOTBAR));
     }
 
     public StarMapMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -147,7 +147,13 @@ public class StarMapMenu extends AbstractContainerMenu {
     /** 1.7.10 SlotStarMap: only the planet's owner takes from it. */
     private class StarMapSlot extends Slot {
         StarMapSlot(Container container, int index) {
-            super(container, index, -1000, -1000);
+            super(container, index, -1000, -1000, Slot.Section.CONTAINER);
+        }
+
+        /** The screen moves the slots of a hidden page far outside: 26.4's keyboard navigation must not reach them there. */
+        @Override
+        public boolean isActive() {
+            return x > -1000;
         }
 
         @Override

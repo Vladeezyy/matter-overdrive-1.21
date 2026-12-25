@@ -43,7 +43,7 @@ public class MatterContainerItem extends Item {
         if (!level.mayInteract(player, pos)) return InteractionResult.FAIL;
         if (!full) {
             FluidState fluid = level.getFluidState(pos);
-            if (!fluid.is(MOFluids.MATTER_PLASMA.get()) || !player.mayUseItemAt(pos, hit.getDirection(), stack)) return InteractionResult.PASS;
+            if (!fluid.isSource() || !fluid.is(MOFluids.MATTER_PLASMA.get()) || !player.mayUseItemAt(pos, hit.getDirection(), stack)) return InteractionResult.PASS;
             level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
             level.playSound(player, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1, 1);
             return InteractionResult.SUCCESS.heldItemTransformedTo(

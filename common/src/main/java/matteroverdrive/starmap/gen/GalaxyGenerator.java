@@ -8,7 +8,6 @@ import matteroverdrive.starmap.Galaxy;
 import matteroverdrive.starmap.Planet;
 import matteroverdrive.starmap.Quadrant;
 import matteroverdrive.starmap.Star;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -101,9 +100,9 @@ public class GalaxyGenerator {
 
     /** 1.7.10 MOMathHelper.nextGaussian(random, 0, 1/3) per axis, clamped to -1..1. */
     public static Vec3 generateStarPosition(Random random) {
-        double x = Mth.clamp(0 + random.nextGaussian() * (1d / 3d), -1, 1);
-        double y = Mth.clamp(0 + random.nextGaussian() * (1d / 3d), -1, 1);
-        double z = Mth.clamp(0 + random.nextGaussian() * (1d / 3d), -1, 1);
+        double x = Math.clamp(0 + random.nextGaussian() * (1d / 3d), -1, 1);
+        double y = Math.clamp(0 + random.nextGaussian() * (1d / 3d), -1, 1);
+        double z = Math.clamp(0 + random.nextGaussian() * (1d / 3d), -1, 1);
         return new Vec3(x, y, z);
     }
 }

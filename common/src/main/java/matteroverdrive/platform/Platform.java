@@ -63,8 +63,11 @@ public interface Platform {
 
     CreativeModeTab.Builder creativeTabBuilder();
 
-    /** The matter plasma fluid (NeoForge: with its fluid type) */
-    matteroverdrive.fluid.MatterPlasmaFluid matterPlasma(boolean source);
+    /** The matter plasma fluid (NeoForge: with NeoForge's own fluid properties) */
+    matteroverdrive.fluid.MatterPlasmaFluid matterPlasma();
+
+    /** An id older worlds may still have for a registered entry */
+    void registerAlias(ResourceKey<? extends Registry<?>> registry, Identifier from, Identifier to);
 
     /** A spawn egg for an entity type registered later (NeoForge DeferredSpawnEggItem) */
     net.minecraft.world.item.SpawnEggItem spawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties);

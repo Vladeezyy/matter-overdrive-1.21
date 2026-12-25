@@ -88,6 +88,7 @@ public final class FabricPlatform implements Platform {
     private record Pending(Identifier id, Supplier<?> factory) {}
 
     private static final Map<ResourceKey<?>, List<Pending>> PENDING = new LinkedHashMap<>();
+    private static final List<Runnable> ALIASES = new ArrayList<>();
     /** Sends a packet to the server; set by the client entry point (the client networking class is client-only) */
     static Consumer<CustomPacketPayload> clientSender = payload -> {
         throw new IllegalStateException("Packets to the server can only be sent from the client");
@@ -114,6 +115,9 @@ public final class FabricPlatform implements Platform {
             Registry registry = BuiltInRegistries.REGISTRY.getValue(registryId);
             for (Pending entry : entries) Registry.register(registry, entry.id(), entry.factory().get());
         }
+        // an alias needs its target to be registered
+        ALIASES.forEach(Runnable::run);
+        ALIASES.clear();
         if (!PENDING.isEmpty()) throw new IllegalStateException("Matter Overdrive entries for registries that do not exist: " + PENDING.keySet());
     }
 
@@ -145,15 +149,21 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
-    public MatterPlasmaFluid matterPlasma(boolean source) {
-        return source ? new MatterPlasmaFluid.Source() : new MatterPlasmaFluid.Flowing();
+    public MatterPlasmaFluid matterPlasma() {
+        return new MatterPlasmaFluid(MatterPlasmaFluid.properties());
+    }
+
+    @Override
+    public void registerAlias(ResourceKey<? extends Registry<?>> registry, Identifier from, Identifier to) {
+        ALIASES.add(() -> BuiltInRegistries.REGISTRY.getValue(registry.identifier()).addAlias(from, to));
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public SpawnEggItem spawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties) {
         // entity types are registered before items here (vanilla registry order)
-        return new SpawnEggItem(properties.spawnEgg(type.get()));
+        // 26.4: the dispenser behaviour is an item property
+        return new SpawnEggItem(properties.spawns(type.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG));
     }
 
     @Override

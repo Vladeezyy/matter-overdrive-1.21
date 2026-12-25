@@ -4,7 +4,6 @@ import matteroverdrive.init.MOItems;
 import matteroverdrive.item.weapon.EnergyWeaponItem;
 import matteroverdrive.item.weapon.WeaponShooter;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -44,7 +43,7 @@ public class RangedRogueAndroid extends RogueAndroid implements RangedAttackMob,
     protected void registerGoals() {
         goalSelector.addGoal(1, new FloatGoal(this));
         // 1.7.10 EntityAIPhaserBoltAttack(1.0, 60, 15)
-        goalSelector.addGoal(3, new RangedAttackGoal(this, 1.0, 20, 60, 15));
+        goalSelector.addGoal(3, new RangedAttackGoal(this, 1.0, () -> 20, () -> 60, 15));
         goalSelector.addGoal(4, new matteroverdrive.entity.ai.MoveAlongPathGoal(this, 1.0));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, LivingEntity.class, 8));
@@ -76,7 +75,7 @@ public class RangedRogueAndroid extends RogueAndroid implements RangedAttackMob,
     /** 1.7.10: damage x (0.2 x difficulty, max 0.6) + level x 0.133 + 0.3 legendary. */
     @Override
     public float weaponDamageScale() {
-        return Mth.clamp(0.6f / 3 * level().getDifficulty().getId(), 0, 0.6f) + getAndroidLevel() * (0.4f / 3) + (isLegendary() ? 0.3f : 0);
+        return Math.clamp(0.6f / 3 * level().getDifficulty().getId(), 0, 0.6f) + getAndroidLevel() * (0.4f / 3) + (isLegendary() ? 0.3f : 0);
     }
 
     /** 1.7.10: (3 - difficulty) x 4 more spread. */

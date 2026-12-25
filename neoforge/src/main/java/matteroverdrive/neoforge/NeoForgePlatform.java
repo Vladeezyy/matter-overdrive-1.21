@@ -61,7 +61,6 @@ import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -73,13 +72,6 @@ public final class NeoForgePlatform implements Platform {
     private static final Map<ResourceKey<?>, DeferredRegister<?>> REGISTERS = new LinkedHashMap<>();
     private static final Map<Identifier, Supplier<AttachmentType<?>>> ATTACHMENTS = new LinkedHashMap<>();
     private static final java.util.List<Consumer<RegisterSpawnPlacementsEvent>> SPAWN_PLACEMENTS = new java.util.ArrayList<>();
-
-    /** Matter Plasma's fluid type (1.7.10 BlockFluidMatterPlasma: water-like, viscosity 8000, light 15) */
-    static final Supplier<FluidType> MATTER_PLASMA_TYPE = register(NeoForgeRegistries.Keys.FLUID_TYPES, "matter_plasma",
-            () -> new FluidType(FluidType.Properties.create().descriptionId("fluid.matteroverdrive.matter_plasma").lightLevel(15)
-                    .viscosity(8000).canSwim(true).canDrown(true).canExtinguish(true).supportsBoating(true)
-                    .sound(net.neoforged.neoforge.common.SoundActions.BUCKET_FILL, net.minecraft.sounds.SoundEvents.BUCKET_FILL)
-                    .sound(net.neoforged.neoforge.common.SoundActions.BUCKET_EMPTY, net.minecraft.sounds.SoundEvents.BUCKET_EMPTY)));
 
     static void registerAll(IEventBus modBus) {
         // the player data first: its attachment types are registered from the common list
@@ -131,12 +123,21 @@ public final class NeoForgePlatform implements Platform {
     @Override
     public SpawnEggItem spawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties) {
         // 1.21.2+: entity types are registered before items
-        return new SpawnEggItem(properties.spawnEgg(type.get()));
+        // 26.4: the dispenser behaviour is an item property
+        return new SpawnEggItem(properties.spawns(type.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG));
     }
 
     @Override
-    public MatterPlasmaFluid matterPlasma(boolean source) {
-        return source ? new NeoForgeMatterPlasma.Source() : new NeoForgeMatterPlasma.Flowing();
+    public MatterPlasmaFluid matterPlasma() {
+        return new MatterPlasmaFluid(MatterPlasmaFluid.properties().descriptionId("fluid.matteroverdrive.matter_plasma").lightEmission(15)
+                .canExtinguish(true).supportsBoating(true)
+                .sound(net.neoforged.neoforge.common.SoundActions.BUCKET_EMPTY, net.minecraft.sounds.SoundEvents.BUCKET_EMPTY));
+    }
+
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public void registerAlias(ResourceKey<? extends Registry<?>> registry, Identifier from, Identifier to) {
+        registerFor((ResourceKey) registry).addAlias(from, to);
     }
 
     @Override
@@ -151,7 +152,28 @@ public final class NeoForgePlatform implements Platform {
 
     @Override
     public void openMenu(ServerPlayer player, MenuProvider provider, Consumer<RegistryFriendlyByteBuf> extraData) {
-        player.openMenu(provider, extraData);
+        // 26.4: the provider itself writes the extra data
+        player.openMenu(new MenuProvider() {
+            @Override
+            public net.minecraft.network.chat.Component getDisplayName() {
+                return provider.getDisplayName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inventory, net.minecraft.world.entity.player.Player opener) {
+                return provider.createMenu(id, inventory, opener);
+            }
+
+            @Override
+            public boolean shouldTriggerClientSideContainerClosingOnOpen() {
+                return provider.shouldTriggerClientSideContainerClosingOnOpen();
+            }
+
+            @Override
+            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                extraData.accept(buffer);
+            }
+        });
     }
 
     @Override

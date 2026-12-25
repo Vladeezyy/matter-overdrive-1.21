@@ -66,7 +66,7 @@ public abstract class MachineMenu<T extends MachineBlockEntity> extends Abstract
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 46 + col * 18, height() - 26));
+            addSlot(new Slot(playerInventory, col, 46 + col * 18, height() - 26, Slot.Section.HOTBAR));
         }
         addDataSlots(data);
     }
@@ -196,10 +196,21 @@ public abstract class MachineMenu<T extends MachineBlockEntity> extends Abstract
         private final int index;
 
         PageSlot(MachineInventory inv, int index, int x, int y, Page page) {
-            super(inv, index, x, y);
+            super(inv, index, x, y, section(inv.spec(index).role()));
             this.inv = inv;
             this.index = index;
             this.slotPage = page;
+        }
+
+        /** The group the slot is read out and tabbed through with (26.4) */
+        private static Section section(MachineInventory.Role role) {
+            return switch (role) {
+                case INPUT -> Section.INPUT;
+                case OUTPUT -> Section.RESULT;
+                case ENERGY -> Section.FUEL;
+                case UPGRADE, FILTER -> Section.EQUIPMENT;
+                case OTHER -> Section.CONTAINER;
+            };
         }
 
         public MachineInventory.Role role() {
@@ -220,7 +231,7 @@ public abstract class MachineMenu<T extends MachineBlockEntity> extends Abstract
     /** Main player inventory rows: only on the Home page, as in 1.7.10 (the hotbar is always shown). */
     public class PlayerSlot extends Slot {
         PlayerSlot(Inventory inventory, int index, int x, int y) {
-            super(inventory, index, x, y);
+            super(inventory, index, x, y, Slot.Section.INVENTORY);
         }
 
         @Override

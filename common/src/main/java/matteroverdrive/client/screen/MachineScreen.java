@@ -1,5 +1,7 @@
 package matteroverdrive.client.screen;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.List;
 
 import matteroverdrive.MatterOverdrive;
@@ -10,7 +12,6 @@ import matteroverdrive.util.MOText;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -77,23 +78,27 @@ public abstract class MachineScreen<M extends MachineMenu<?>> extends AbstractCo
     // --- rendering -------------------------------------------------------------------------------
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractRenderState(g);
         renderExtraTooltips(g, mouseX - leftPos, mouseY - topPos, mouseX, mouseY);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractBackground(g);
         int x = leftPos, y = topPos;
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, imageWidth, imageHeight);
+        g.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, x, y, imageWidth, imageHeight);
 
         for (Slot slot : menu.slots) {
             if (!slot.isActive() || !drawSlotBackground(slot)) continue;
             if (slot instanceof MachineMenu<?>.PageSlot) {
-                g.blit(RenderPipelines.GUI_TEXTURED, SLOT_BIG, x + slot.x - 3, y + slot.y - 3, 0, 0, 22, 22, 22, 22);
+                g.blit(GuiPipeline.TEXTURED, SLOT_BIG, x + slot.x - 3, y + slot.y - 3, 0, 0, 22, 22, 22, 22);
             } else {
-                g.blit(RenderPipelines.GUI_TEXTURED, SLOT_SMALL, x + slot.x - 1, y + slot.y - 1, 0, 0, 18, 18, 18, 18);
+                g.blit(GuiPipeline.TEXTURED, SLOT_SMALL, x + slot.x - 1, y + slot.y - 1, 0, 0, 18, 18, 18, 18);
             }
         }
 
@@ -103,19 +108,19 @@ public abstract class MachineScreen<M extends MachineMenu<?>> extends AbstractCo
             MachineMenu.Page page = pages.get(i);
             int bx = x + pagesX(), by = y + PAGES_Y + i * 26;
             boolean selected = menu.page == page;
-            g.blit(RenderPipelines.GUI_TEXTURED, PAGE_BUTTON, bx, by, selected ? 24 : 0, 0, 24, 24, 48, 24);
+            g.blit(GuiPipeline.TEXTURED, PAGE_BUTTON, bx, by, selected ? 24 : 0, 0, 24, 24, 48, 24);
             int icon = page.ordinal();
             int size = PAGE_ICON_SIZES[icon];
-            g.blit(RenderPipelines.GUI_TEXTURED, PAGE_ICONS[icon], bx + (24 - size) / 2, by + (24 - size) / 2, 0, 0, size, size, size, size,
+            g.blit(GuiPipeline.TEXTURED, PAGE_ICONS[icon], bx + (24 - size) / 2, by + (24 - size) / 2, 0, 0, size, size, size, size,
                     selected ? COLOR_TEXT : 0xFF8B9EA0);
         }
 
         // indicator (1.7.10 ElementIndicator: 21x5 frames, 0 idle / 1 active)
-        g.blit(RenderPipelines.GUI_TEXTURED, INDICATOR, x + 6, y + imageHeight - 18, 0, menu.isActive() ? 5 : 0, 21, 5, 21, 15);
+        g.blit(GuiPipeline.TEXTURED, INDICATOR, x + 6, y + imageHeight - 18, 0, menu.isActive() ? 5 : 0, 21, 5, 21, 15);
 
         // close button
         boolean overClose = in(mouseX - x, mouseY - y, closeX(), CLOSE_Y, 9, 9);
-        g.blit(RenderPipelines.GUI_TEXTURED, CLOSE, x + closeX(), y + CLOSE_Y, overClose ? 9 : 0, 0, 9, 9, 18, 9);
+        g.blit(GuiPipeline.TEXTURED, CLOSE, x + closeX(), y + CLOSE_Y, overClose ? 9 : 0, 0, 9, 9, 18, 9);
 
         switch (menu.page) {
             case HOME -> renderHome(g, x, y, mouseX - x, mouseY - y);
@@ -185,11 +190,11 @@ public abstract class MachineScreen<M extends MachineMenu<?>> extends AbstractCo
 
     /** 1.7.10 MOElementEnergy: 16x42 bar from energy.png (left half empty, right half full). */
     protected void drawEnergy(GuiGraphicsExtractor g, int x, int y) {
-        g.blit(RenderPipelines.GUI_TEXTURED, ENERGY, x, y, 0, 0, 16, 42, 32, 64);
+        g.blit(GuiPipeline.TEXTURED, ENERGY, x, y, 0, 0, 16, 42, 32, 64);
         int capacity = menu.getCapacity();
         int h = capacity > 0 ? (int) ((long) menu.getEnergy() * 42 / capacity) : 0;
         if (h > 0) {
-            g.blit(RenderPipelines.GUI_TEXTURED, ENERGY, x, y + 42 - h, 16, 42 - h, 16, h, 32, 64);
+            g.blit(GuiPipeline.TEXTURED, ENERGY, x, y + 42 - h, 16, 42 - h, 16, h, 32, 64);
         }
     }
 
@@ -202,11 +207,11 @@ public abstract class MachineScreen<M extends MachineMenu<?>> extends AbstractCo
 
     /** 1.7.10 ElementMatterStored: same 16x42 layout as the energy bar, from matter.png. */
     protected void drawMatter(GuiGraphicsExtractor g, int x, int y) {
-        g.blit(RenderPipelines.GUI_TEXTURED, MATTER, x, y, 0, 0, 16, 42, 32, 64);
+        g.blit(GuiPipeline.TEXTURED, MATTER, x, y, 0, 0, 16, 42, 32, 64);
         int capacity = menu.getMatterCapacity();
         int h = capacity > 0 ? (int) ((long) menu.getMatter() * 42 / capacity) : 0;
         if (h > 0) {
-            g.blit(RenderPipelines.GUI_TEXTURED, MATTER, x, y + 42 - h, 16, 42 - h, 16, h, 32, 64);
+            g.blit(GuiPipeline.TEXTURED, MATTER, x, y + 42 - h, 16, 42 - h, 16, h, 32, 64);
         }
     }
 
@@ -219,15 +224,15 @@ public abstract class MachineScreen<M extends MachineMenu<?>> extends AbstractCo
 
     /** 1.7.10 ElementDualScaled with Progress_Arrow_Right: 24x16, empty frame then full frame. */
     protected void drawArrow(GuiGraphicsExtractor g, int x, int y, float progress) {
-        g.blit(RenderPipelines.GUI_TEXTURED, ARROW, x, y, 0, 0, 24, 16, 48, 16);
+        g.blit(GuiPipeline.TEXTURED, ARROW, x, y, 0, 0, 24, 16, 48, 16);
         int w = Math.round(progress * 24);
         if (w > 0) {
-            g.blit(RenderPipelines.GUI_TEXTURED, ARROW, x, y, 24, 0, w, 16, 48, 16);
+            g.blit(GuiPipeline.TEXTURED, ARROW, x, y, 24, 0, w, 16, 48, 16);
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g) {
         // the title bar runs from about x = 50 to the close button at 208; long names are cut with an ellipsis
         String text = title.getString();
         int max = 150 + imageWidth - MachineMenu.WIDTH;

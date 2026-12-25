@@ -852,3 +852,34 @@
   built once. Idle transporters no longer search for entities.
 - Checked: GameTests on all ten versions, both loaders (new: `connected_textures`, `menu_data_as_shorts`); screenshots on
   1.20.1, 1.21.1, 1.21.5, 1.21.10 and 26.3. Not checked: a client on a real dedicated Fabric server, FPS / MSPT numbers.
+
+## 2026-12-25 — Minecraft 26.4 (branch `mc/26.4`, from `mc/26.3`)
+- Versions: built against 26.4.1: NeoForge 26.4.1.5-beta, NeoForm 26.4.1-1, Fabric API 0.170.1 + GameTest module 4.0.57,
+  Loader 0.20.1, Team Reborn Energy 5.0.0. The jars declare 26.4 – 26.4.x.
+- By hand:
+  - fluids: one `Fluid` for the source and the flowing state, `Fluid.Properties` instead of NeoForge's `FluidType`.
+    `flowing_matter_plasma` is a registry alias of `matter_plasma` (on Fabric added after the target is registered);
+    swimming is the tag `minecraft:swimmable`. On Fabric the plasma now slows and carries entities: 26.4 does this for
+    every fluid;
+  - renderers, screens, item properties go into the client registries (`BuiltInClientRegistries`, `RegisterEvent`);
+  - slots draw as widgets fixed at creation: the star map calls `updateSlotWidgets()` after it moves its slots;
+  - `LivingEntity.canBeAffected` is final: the androids' immunity is in `addEffect` and `forceAddEffect`;
+  - spawn eggs: `dispensed(SPAWN_EGG)`, otherwise a dispenser only throws the item;
+  - Fabric: the tab list is drawn by `PlayerTabOverlay.extractRenderState` (new mixin), `Hud.extractTabList` is gone;
+  - scene: new mobs get a random yaw (0–360 degrees, before 0–6), so the dialog shots turn the head and body.
+- Fabric API: the jar asks for 0.169.4 (the last one for 26.4), so 26.4 players need no newer one.
+- Tests: GameTests 103/103 on both loaders, on 26.4.1 and on 26.4 (NeoForge 26.4.0.34-beta, Fabric API 0.169.4); the
+  classes built against 26.4 and 26.4.1 are byte-identical, so one jar serves both. Scene 142/142 on both loaders, compared
+  with 26.3; `:fabric:prodScene` on the release jar 142/142; the NeoForge jar on real servers 26.4.1.5-beta and
+  26.4.0.34-beta, a new world each, no errors. Not checked: a client on 26.4 (only 26.4.1), a client on a dedicated server.
+- Performance (`runPerf -Pperf=stress`, OpenGL: with 26.4's default Vulkan the frame rate stops at 120 on this Mac; other
+  builds were running, load 8–10, so compare only within a row):
+
+  | Loader | Empty field | 576 burning vanilla furnaces | 48 MO modules (576 machines and pipes) |
+  |---|---|---|---|
+  | NeoForge | 185 FPS, 7.43 ms/tick | 158 FPS, 3.54 ms | 171 FPS, 3.55 ms |
+  | Fabric, run 1 | 218 FPS, 5.77 ms/tick | 220 FPS, 6.45 ms | 280 FPS, 3.17 ms |
+  | Fabric, run 2 | 242 FPS, 5.44 ms/tick | 224 FPS, 6.75 ms | 276 FPS, 3.78 ms |
+
+  One earlier Fabric run (Vulkan, load 11) gave 6.13 ms for the modules against 3.37 ms for the furnaces; three other
+  Fabric runs did not repeat it.

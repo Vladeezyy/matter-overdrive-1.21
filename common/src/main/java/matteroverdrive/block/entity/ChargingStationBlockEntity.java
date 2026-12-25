@@ -9,7 +9,6 @@ import matteroverdrive.machine.MachineInventory;
 import matteroverdrive.machine.UpgradeType;
 import matteroverdrive.menu.ChargingStationMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -46,7 +45,7 @@ public class ChargingStationBlockEntity extends MachineBlockEntity {
         for (Player player : getLevel().getEntitiesOfClass(Player.class, new AABB(getBlockPos()).inflate(range))) {
             if (!Android.isAndroid(player)) continue;
             double distance = player.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(getBlockPos()));
-            int required = (int) (ENERGY_TRANSFER * (1 - Mth.clamp(distance / range, 0, 1)));
+            int required = (int) (ENERGY_TRANSFER * (1 - Math.clamp(distance / range, 0, 1)));
             int toGive = Math.min(required, Math.min(energy.getEnergy(), getMaxCharging()));
             int received = Android.receiveEnergy(player, toGive, false);
             if (received > 0) {

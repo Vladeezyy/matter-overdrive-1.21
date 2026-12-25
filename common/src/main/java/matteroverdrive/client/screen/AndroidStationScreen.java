@@ -1,5 +1,7 @@
 package matteroverdrive.client.screen;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,7 +15,7 @@ import matteroverdrive.menu.AndroidStationMenu;
 import matteroverdrive.network.UnlockStatPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -24,7 +26,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import matteroverdrive.platform.Platform;
-import net.minecraft.client.renderer.RenderPipelines;
 
 /**
  * 1.7.10 GuiAndroidStation: the biotic stat tree (a 4x4 grid of holo buttons with arrows from their roots), the
@@ -101,19 +102,18 @@ public class AndroidStationScreen extends MachineScreen<AndroidStationMenu> {
             int sx = x + slot.x - 2, sy = y + slot.y - 2;
             scaled(g, SLOT_HOLO, sx, sy, 20, 18, ARGB.color(78 * 2, MATTER));
             if (!slot.hasItem()) {
-                g.blit(RenderPipelines.GUI_TEXTURED, PART_ICONS[part.part], sx + 2, sy + 2, 0, 0, 16, 16, 16, 16, ARGB.color(160, MATTER));
+                g.blit(GuiPipeline.TEXTURED, PART_ICONS[part.part], sx + 2, sy + 2, 0, 0, 16, 16, 16, 16, ARGB.color(160, MATTER));
             }
         }
         // the player, turning with the mouse (1.7.10 turned it with world time)
-        InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 250, y + 98, x + 310, y + 212, 45, 0.0625f,
-                x + mx, y + my, player());
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(g, x + 250, y + 98, x + 310, y + 212, 45, 0.0625f, player());
         String xp = player().experienceLevel + " XP";
         g.text(font, xp, x + 280 - font.width(xp) / 2, y + imageHeight - 24, 0xFF55FF55, false);
     }
 
     /** A square texture of src px drawn at size px. */
     private static void scaled(GuiGraphicsExtractor g, Identifier tex, int x, int y, int size, int src, int color) {
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0, 0, size, size, src, src, src, src, color);
+        g.blit(GuiPipeline.TEXTURED, tex, x, y, 0, 0, size, size, src, src, src, src, color);
     }
 
     /** 1.7.10 up_arrow holo icon, turned towards the stat's root. */
@@ -122,7 +122,7 @@ public class AndroidStationScreen extends MachineScreen<AndroidStationMenu> {
         g.pose().translate(cx, cy);
         float angle = dx == 1 ? 90 : dx == -1 ? -90 : dy == 1 ? 180 : 0;
         g.pose().rotate((float) Math.toRadians(angle));
-        g.blit(RenderPipelines.GUI_TEXTURED, UP_ARROW, -4, -4, 0, 0, 7, 7, 7, 7, color);
+        g.blit(GuiPipeline.TEXTURED, UP_ARROW, -4, -4, 0, 0, 7, 7, 7, 7, color);
         g.pose().popMatrix();
     }
 
@@ -189,7 +189,7 @@ public class AndroidStationScreen extends MachineScreen<AndroidStationMenu> {
             if (!in(mx, my, cell.px(), cell.py(), 22, 22)) continue;
             int level = data.getUnlockedLevel(cell.stat);
             if (level < cell.stat.maxLevel() && cell.stat.canBeUnlocked(player(), data, level + 1)) {
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(MOSounds.BIOTIC_STAT_UNLOCK.get(), 1));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(MOSounds.BIOTIC_STAT_UNLOCK.holder()));
                 Platform.INSTANCE.sendToServer(new UnlockStatPayload(cell.stat.id(), level + 1));
             }
             return true;

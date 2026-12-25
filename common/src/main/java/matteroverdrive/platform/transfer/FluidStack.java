@@ -107,7 +107,7 @@ public final class FluidStack {
     }
 
     public boolean is(Fluid fluid) {
-        return this.getFluid().isSame(fluid);
+        return this.getFluid() == fluid;
     }
 
     /** Same fluid (NeoForge's isFluidEqual) */
@@ -128,7 +128,7 @@ public final class FluidStack {
         if (block != net.minecraft.world.level.block.Blocks.AIR) {
             return block.getName();
         }
-        return Component.translatable(this.fluid.getBucket().getDescriptionId());
+        return Component.translatable(BuiltInRegistries.ITEM.getValueOrThrow(this.fluid.getBucket()).getDescriptionId());
     }
 
     @Override

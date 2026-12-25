@@ -3,16 +3,16 @@ package matteroverdrive.client.starmap;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 import matteroverdrive.MatterOverdrive;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -46,7 +46,11 @@ public final class HoloRenderTypes {
     public static final RenderPipeline DEPTH_QUADS = base("holo_depth_quads").withVertexShader("core/position_color")
             .withFragmentShader("core/position_color").withDepthStencilState(DepthStencilState.DEFAULT)
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR).withPrimitiveTopology(PrimitiveTopology.QUADS).build();
-    public static final RenderPipeline LINES = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+    /** Vanilla's lines (26.4 builds them per variant, its shared snippet is gone), additive */
+    public static final RenderPipeline LINES = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(BindGroupLayouts.FOG)
+            .withVertexShader("core/rendertype_lines").withFragmentShader("core/rendertype_lines").withCull(false)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH).withPrimitiveTopology(PrimitiveTopology.LINES)
             .withLocation(Identifier.fromNamespaceAndPath(MatterOverdrive.MODID, "pipeline/holo_lines"))
             .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE)).withDepthStencilState(NO_DEPTH_WRITE).build();
 
@@ -58,7 +62,7 @@ public final class HoloRenderTypes {
     private static final Map<Identifier, RenderType> SCREEN_TYPES = new HashMap<>();
 
     public static RenderType screen(Identifier texture) {
-        return SCREEN_TYPES.computeIfAbsent(texture, t -> RenderType.create("mo_holo_screen", RenderSetup.builder(SCREEN).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
+        return SCREEN_TYPES.computeIfAbsent(texture, t -> RenderType.create("mo_holo_screen", RenderSetup.nonOitBuilder(SCREEN).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
     }
 
     /** The mod's pipelines (NeoForge's RegisterRenderPipelinesEvent; vanilla compiles unregistered ones on first use) */
@@ -67,19 +71,19 @@ public final class HoloRenderTypes {
     }
 
     private static final Map<Identifier, RenderType> TEXTURED_TYPES = new HashMap<>();
-    public static final RenderType COLOR_QUADS = RenderType.create("mo_holo_quads", RenderSetup.builder(QUADS).sortOnUpload().createRenderSetup());
-    public static final RenderType COLOR_TRIANGLES = RenderType.create("mo_holo_triangles", RenderSetup.builder(TRIANGLES).createRenderSetup());   // additive: order-free (26.2 can't sort triangles)
-    public static final RenderType DEPTH = RenderType.create("mo_holo_depth", RenderSetup.builder(DEPTH_QUADS).createRenderSetup());
-    public static final RenderType LINE_TYPE = RenderType.create("mo_holo_lines", RenderSetup.builder(LINES).createRenderSetup());
+    public static final RenderType COLOR_QUADS = RenderType.create("mo_holo_quads", RenderSetup.nonOitBuilder(QUADS).sortOnUpload().createRenderSetup());
+    public static final RenderType COLOR_TRIANGLES = RenderType.create("mo_holo_triangles", RenderSetup.nonOitBuilder(TRIANGLES).createRenderSetup());   // additive: order-free (26.2 can't sort triangles)
+    public static final RenderType DEPTH = RenderType.create("mo_holo_depth", RenderSetup.nonOitBuilder(DEPTH_QUADS).createRenderSetup());
+    public static final RenderType LINE_TYPE = RenderType.create("mo_holo_lines", RenderSetup.nonOitBuilder(LINES).createRenderSetup());
 
     public static RenderType textured(Identifier texture) {
-        return TEXTURED_TYPES.computeIfAbsent(texture, t -> RenderType.create("mo_holo_textured", RenderSetup.builder(TEXTURED).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
+        return TEXTURED_TYPES.computeIfAbsent(texture, t -> RenderType.create("mo_holo_textured", RenderSetup.nonOitBuilder(TEXTURED).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
     }
 
     private static final Map<Identifier, RenderType> CULLED_TYPES = new HashMap<>();
 
     public static RenderType texturedCulled(Identifier texture) {
-        return CULLED_TYPES.computeIfAbsent(texture, t -> RenderType.create("mo_holo_textured_cull", RenderSetup.builder(TEXTURED_CULL).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
+        return CULLED_TYPES.computeIfAbsent(texture, t -> RenderType.create("mo_holo_textured_cull", RenderSetup.nonOitBuilder(TEXTURED_CULL).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
     }
 
     private HoloRenderTypes() {}

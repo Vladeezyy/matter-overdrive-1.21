@@ -395,12 +395,12 @@ public final class DevScene {
                 var start = p.level().structureManager().getStructureAt(
                         new BlockPos(found[0].getX(), p.level().getMinY() + 1, found[0].getZ()), holder);
                 BlockPos lookup = found[0];
-                if (!start.isValid()) {
+                if (start == null) {
                     for (var s2 : p.level().structureManager().startsForStructure(net.minecraft.core.SectionPos.blockToSectionCoord(lookup.getX()), net.minecraft.core.SectionPos.blockToSectionCoord(lookup.getZ()), st -> st == holder)) {
                         start = s2;
                     }
                 }
-                if (!start.isValid()) {
+                if (start == null) {
                     MatterOverdrive.LOGGER.info("[scene] {} near {}: no start", id, lookup);
                     return;
                 }
@@ -597,6 +597,9 @@ public final class DevScene {
             p.teleportTo(p.level(), base.getX() + 0.5, base.getY(), base.getZ() + 0.5, Set.of(), 180f, 5f, false);
             var npc = matteroverdrive.init.MOEntities.MAD_SCIENTIST.get().create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             npc.snapTo(base.getX() + 0.5, base.getY(), base.getZ() - 2.5, 0, 0);
+            // 26.4: a new mob looks in a random direction, snapTo does not turn its head
+            npc.setYHeadRot(0);
+            npc.setYBodyRot(0);
             npc.setJunkie(false);
             npc.setNoAi(true);
             p.level().addFreshEntity(npc);
@@ -1631,8 +1634,8 @@ public final class DevScene {
         }
 
         @Override
-        public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-            super.extractRenderState(g, mouseX, mouseY, partialTick);
+        public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g) {
+            super.extractRenderState(g);
             g.item(stack, width / 2 - 100, height / 2 - 40);
             g.itemDecorations(font, stack, width / 2 - 100, height / 2 - 40);
             g.setTooltipForNextFrame(font, stack, width / 2 - 80, height / 2 - 40);

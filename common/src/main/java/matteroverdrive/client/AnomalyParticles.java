@@ -8,7 +8,6 @@ import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -63,7 +62,7 @@ public final class AnomalyParticles {
         /** 1.7.10 renderParticle: full size after the first 32nd of its life. */
         @Override
         public float getQuadSize(float partialTick) {
-            return baseSize * Mth.clamp((age + partialTick) / lifetime * 32, 0, 1);
+            return baseSize * Math.clamp((age + partialTick) / lifetime * 32, 0, 1);
         }
 
         /** 1.7.10 onUpdate: move, then head for the centre at a tenth of the distance per tick. */

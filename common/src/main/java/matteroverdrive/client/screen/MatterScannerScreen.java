@@ -1,5 +1,7 @@
 package matteroverdrive.client.screen;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.item.MatterScannerItem;
 import matteroverdrive.matter.ItemPattern;
@@ -8,7 +10,6 @@ import matteroverdrive.network.ScannerPayloads;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -64,14 +65,16 @@ public class MatterScannerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractRenderState(g);
         ItemStack scanner = scanner();
         if (!(scanner.getItem() instanceof MatterScannerItem)) {
             onClose();
             return;
         }
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, left, top, WIDTH, HEIGHT);
+        g.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, left, top, WIDTH, HEIGHT);
         // the title bar like the machine screens
         g.text(font, title, left + WIDTH / 2 - font.width(title) / 2, top + 7, COLOR_TITLE, false);
         Component status = MatterScannerItem.getLink(scanner) == null ? Component.translatable("tooltip.matteroverdrive.scanner.offline")
@@ -84,7 +87,7 @@ public class MatterScannerScreen extends Screen {
         ItemPattern hovered = null;
         for (int i = 0; i < COLS * ROWS; i++) {
             int cx = left + GRID_X + (i % COLS) * CELL, cy = top + GRID_Y + (i / COLS) * CELL;
-            g.blit(RenderPipelines.GUI_TEXTURED, SLOT, cx, cy, 0, 0, 22, 22, 22, 22);
+            g.blit(GuiPipeline.TEXTURED, SLOT, cx, cy, 0, 0, 22, 22, 22, 22);
             if (first + i >= patterns.size()) continue;
             ItemPattern p = patterns.get(first + i);
             g.item(p.toStack(), cx + 3, cy + 3);
@@ -126,7 +129,7 @@ public class MatterScannerScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         extractTransparentBackground(g);
     }
 

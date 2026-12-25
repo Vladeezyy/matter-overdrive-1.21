@@ -142,7 +142,7 @@ public final class MOClient {
         var colors = net.minecraft.world.item.DyeColor.values();
         for (int i = 0; i < colors.length; i++) {
             // 26.x: one tint source per tint index (the crates' overlay is index 0, the frame is untinted)
-            var tint = java.util.List.of(net.minecraft.client.color.block.BlockTintSources.constant(net.minecraft.util.ARGB.opaque(colors[i].getTextureDiffuseColor())));
+            var tint = java.util.List.of(net.minecraft.client.color.block.BlockTintSources.constant(net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(colors[i])));
             event.accept(tint, matteroverdrive.init.MODecorative.COLORED_PLATES.get(i).get());
             event.accept(tint, matteroverdrive.init.MOBlocks.TRITANIUM_CRATES.get(i).get());
         }    }

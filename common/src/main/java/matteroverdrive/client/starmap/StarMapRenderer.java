@@ -708,7 +708,7 @@ public class StarMapRenderer implements BlockEntityRenderer<StarMapBlockEntity, 
                 x = -2;
                 y -= 20;
                 float happiness = planet.getHappiness();
-                int color = lerp(Galaxy.COLOR_HOLO_RED, Galaxy.COLOR_HOLO, Mth.clamp(happiness, 0, 1));
+                int color = lerp(Galaxy.COLOR_HOLO_RED, Galaxy.COLOR_HOLO, Math.clamp(happiness, 0, 1));
                 icon(ctx, "smile", x, y, Holo.mul(color, opacity));
                 x += 18;
                 text(ctx, percent(happiness), x, y + 6, color, opacity, false);

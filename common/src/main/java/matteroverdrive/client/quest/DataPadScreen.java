@@ -1,5 +1,7 @@
 package matteroverdrive.client.quest;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,7 +22,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -135,17 +136,19 @@ public class DataPadScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractRenderState(g);
         if (!(pad().getItem() instanceof DataPadItem)) {
             onClose();
             return;
         }
         int mx = mouseX - left, my = mouseY - top;
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, left, top, WIDTH, HEIGHT);
+        g.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, left, top, WIDTH, HEIGHT);
         boolean overClose = in(mx, my, WIDTH - 32, 20, 9, 9);
-        g.blit(RenderPipelines.GUI_TEXTURED, CLOSE, left + WIDTH - 32, top + 20, overClose ? 9 : 0, 0, 9, 9, 18, 9);
-        search.visible = state.page() == DataPadItem.State.PAGE_ENTRIES;
+        g.blit(GuiPipeline.TEXTURED, CLOSE, left + WIDTH - 32, top + 20, overClose ? 9 : 0, 0, 9, 9, 18, 9);
+        search.setVisible(state.page() == DataPadItem.State.PAGE_ENTRIES);
         links.clear();
         switch (state.page()) {
             case DataPadItem.State.PAGE_QUESTS -> renderQuests(g, mx, my, mouseX, mouseY);
@@ -241,7 +244,7 @@ public class DataPadScreen extends Screen {
         if (state.ordering() > 1) {
             for (var group : groups.entrySet()) {
                 int[] b = group.getValue();
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, GROUP_BG, px + b[0], py + b[1], b[2] - b[0], b[3] - b[1], 0xFFBFE4E6);
+                g.blitSprite(GuiPipeline.TEXTURED, GROUP_BG, px + b[0], py + b[1], b[2] - b[0], b[3] - b[1], 0xFFBFE4E6);
                 Component name = GuideElement.uni(net.minecraft.client.resources.language.I18n.get("guide.matteroverdrive.group." + group.getKey()));
                 g.text(font, name, px + (b[0] + b[2]) / 2 - font.width(name) / 2, py + b[1] - 4, 0xFFBFE4E6, false);
             }
@@ -250,7 +253,7 @@ public class DataPadScreen extends Screen {
         GuideEntry hoveredEntry = null;
         for (Placed p : placed) {
             int ex = px + p.x(), ey = py + p.y();
-            g.blit(RenderPipelines.GUI_TEXTURED, ENTRY_BG, ex, ey, 0, 0, 22, 22, 22, 22);
+            g.blit(GuiPipeline.TEXTURED, ENTRY_BG, ex, ey, 0, 0, 22, 22, 22, 22);
             List<ItemStack> icons = p.entry().icons();
             if (!icons.isEmpty()) g.item(icons.get((int) (time / 20 % icons.size())), ex + 3, ey + 3);
             if (state.ordering() == 0) {
@@ -263,15 +266,15 @@ public class DataPadScreen extends Screen {
         }
         g.disableScissor();
         // search icon and the ordering toggle (1.7.10 ElementStatesHoloIcons)
-        g.blit(RenderPipelines.GUI_TEXTURED, holo("page_icon_search"), px + 28, py + 3, 0, 0, 10, 10, 16, 16, 16, 16, 0xFFBFE4E6);
+        g.blit(GuiPipeline.TEXTURED, holo("page_icon_search"), px + 28, py + 3, 0, 0, 10, 10, 16, 16, 16, 16, 0xFFBFE4E6);
         int ordering = Math.clamp(state.ordering(), 0, 2);
-        g.blit(RenderPipelines.GUI_TEXTURED, holo(ORDER_ICONS[ordering]), px + PAGE_W - 38, py + 2, 0, 0, 16, 16, 16, 16, 16, 16, 0xFFBFE4E6);
+        g.blit(GuiPipeline.TEXTURED, holo(ORDER_ICONS[ordering]), px + PAGE_W - 38, py + 2, 0, 0, 16, 16, 16, 16, 16, 16, 0xFFBFE4E6);
         if (hoveredEntry != null) g.setTooltipForNextFrame(font, Component.literal(hoveredEntry.getDisplayName()), mouseX, mouseY);
     }
 
     private void circuit(GuiGraphicsExtractor g, int x, int y, float u, float v, float uw, float vh) {
         int size = 1600;
-        g.blit(RenderPipelines.GUI_TEXTURED, CIRCUIT, x, y, u * size, v * size, PAGE_W, PAGE_H, (int) (uw * size), (int) (vh * size),
+        g.blit(GuiPipeline.TEXTURED, CIRCUIT, x, y, u * size, v * size, PAGE_W, PAGE_H, (int) (uw * size), (int) (vh * size),
                 size, size, ARGB.color(26, 0xFFFFFF));
     }
 
@@ -328,7 +331,7 @@ public class DataPadScreen extends Screen {
 
     private void arrow(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h, int mx, int my) {
         boolean over = in(mx + left, my + top, x, y, w, h);
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, over ? w : 0, 0, w, h, w * 2, h);
+        g.blit(GuiPipeline.TEXTURED, tex, x, y, over ? w : 0, 0, w, h, w * 2, h);
     }
 
     /** 1.7.10 undo: back through the link history, else to the entries. */
@@ -344,9 +347,9 @@ public class DataPadScreen extends Screen {
     private void button(GuiGraphicsExtractor g, int mx, int my, int[] b, String icon, int iconSize, boolean enabled, int color, int mouseX, int mouseY,
                         String tooltip) {
         boolean over = enabled && in(mx, my, b[0], b[1], b[2], b[3]);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, !enabled ? BUTTON_DARK : over ? BUTTON_OVER : BUTTON, left + b[0], top + b[1], b[2], b[3]);
+        g.blitSprite(GuiPipeline.TEXTURED, !enabled ? BUTTON_DARK : over ? BUTTON_OVER : BUTTON, left + b[0], top + b[1], b[2], b[3]);
         int size = Math.min(iconSize, b[2] - 4);
-        g.blit(RenderPipelines.GUI_TEXTURED, holo(icon), left + b[0] + (b[2] - size) / 2, top + b[1] + (b[3] - size) / 2, 0, 0, size, size,
+        g.blit(GuiPipeline.TEXTURED, holo(icon), left + b[0] + (b[2] - size) / 2, top + b[1] + (b[3] - size) / 2, 0, 0, size, size,
                 iconSize, iconSize, iconSize, iconSize, enabled ? color : HOLO_DIM);
         if (in(mx, my, b[0], b[1], b[2], b[3])) g.setTooltipForNextFrame(font, Component.translatable(tooltip), mouseX, mouseY);
     }
@@ -370,7 +373,7 @@ public class DataPadScreen extends Screen {
             g.text(font, none, left + LIST_X + LIST_W / 2 - font.width(none) / 2, top + LIST_Y, HOLO_DIM, false);
         }
         // the band between list and info (1.7.10 android_bg_element at 20% holo)
-        g.blit(RenderPipelines.GUI_TEXTURED, BAND, left + 60, top + 102, 0, 0, 174, 11, 174, 11, ARGB.color(51, 0xA9E2FB));
+        g.blit(GuiPipeline.TEXTURED, BAND, left + 60, top + 102, 0, 0, 174, 11, 174, 11, ARGB.color(51, 0xA9E2FB));
         if (selected == null || selected.getQuest() == null) return;
         // info, objectives, rewards
         Quest quest = selected.getQuest();

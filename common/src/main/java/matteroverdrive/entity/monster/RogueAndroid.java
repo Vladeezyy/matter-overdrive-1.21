@@ -16,7 +16,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -91,7 +90,7 @@ public abstract class RogueAndroid extends Monster {
     public int getVisorColor() {
         int set = entityData.get(VISOR_COLOR);
         if (set >= 0) return set;
-        return isLegendary() ? 0xE65014 : VISOR[Mth.clamp(getAndroidLevel(), 0, 3)];
+        return isLegendary() ? 0xE65014 : VISOR[Math.clamp(getAndroidLevel(), 0, 3)];
     }
 
     public void setVisorColor(int rgb) {
@@ -127,7 +126,7 @@ public abstract class RogueAndroid extends Monster {
                                                   @Nullable SpawnGroupData data) {
         data = super.finalizeSpawn(level, difficulty, reason, data);
         // 1.7.10: |gaussian x (1 + difficulty x 0.25)| clamped to 0..3; legendary 5% per level
-        int androidLevel = (int) Mth.clamp(Math.abs(random.nextGaussian() * (1 + level.getDifficulty().getId() * 0.25)), 0, 3);
+        int androidLevel = (int) Math.clamp(Math.abs(random.nextGaussian() * (1 + level.getDifficulty().getId() * 0.25)), 0, 3);
         setup(androidLevel, random.nextDouble() < 0.05 * androidLevel);
         populateDefaultEquipmentSlots(random, difficulty);
         populateDefaultEquipmentEnchantments(level, random, difficulty);
@@ -167,9 +166,13 @@ public abstract class RogueAndroid extends Monster {
 
     /** 1.7.10 isPotionApplicable: no potion effects. */
     @Override
-    public boolean canBeAffected(MobEffectInstance effect) {
+    public boolean addEffect(MobEffectInstance effect, net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity source) {
         return false;
     }
+
+    /** 26.4: canBeAffected is final (it only knows tags for a few effects), so both ways an effect gets in are closed. */
+    @Override
+    public void forceAddEffect(MobEffectInstance effect, net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity source) {}
 
     /** 1.7.10 AndroidTargetSelector: humans (not androids) and mutant scientists. */
     public static boolean isEnemy(LivingEntity target) {

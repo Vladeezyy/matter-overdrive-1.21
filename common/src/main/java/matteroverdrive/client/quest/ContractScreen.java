@@ -1,5 +1,7 @@
 package matteroverdrive.client.quest;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,7 +14,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -55,15 +56,17 @@ public class ContractScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractRenderState(g);
         QuestStack stack = quest();
         if (stack == null) {
             onClose();
             return;
         }
         Quest quest = stack.getQuest();
-        g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, left, top, 0, 0, WIDTH, HEIGHT, 200, 229);
+        g.blit(GuiPipeline.TEXTURED, BACKGROUND, left, top, 0, 0, WIDTH, HEIGHT, 200, 229);
         // title: bold, scaled to fit 100 px (at most 1.8x)
         Component title = Component.literal(quest.getTitle(stack, minecraft.player)).withStyle(ChatFormatting.BOLD);
         float scale = Math.min(100f / Math.max(1, font.width(title)), 1.8f);

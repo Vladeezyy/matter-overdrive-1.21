@@ -211,11 +211,11 @@ public abstract class EnergyWeaponItem extends Item {
         ItemStack battery = getModule(weapon, WeaponModule.SLOT_BATTERY);
         if (battery.getItem() instanceof BatteryItem b) {
             if (b.isCreative()) return;
-            battery.set(MODataComponents.ENERGY.get(), Mth.clamp(energy, 0, b.getCapacity()));
+            battery.set(MODataComponents.ENERGY.get(), Math.clamp(energy, 0, b.getCapacity()));
             setModule(weapon, WeaponModule.SLOT_BATTERY, battery);
             return;
         }
-        weapon.set(MODataComponents.ENERGY.get(), Mth.clamp(energy, 0, CAPACITY));
+        weapon.set(MODataComponents.ENERGY.get(), Math.clamp(energy, 0, CAPACITY));
     }
 
     public static int getCapacity(ItemStack weapon) {

@@ -23,8 +23,8 @@ final class Holo {
 
     /** 1.7.10 Color.multiplyWithoutAlpha / applyColorWithMultipy as a packed colour. */
     static int mul(int rgb, float m) {
-        int rr = Mth.clamp((int) ((rgb >> 16 & 255) * m), 0, 255), gg = Mth.clamp((int) ((rgb >> 8 & 255) * m), 0, 255),
-                bb = Mth.clamp((int) ((rgb & 255) * m), 0, 255);
+        int rr = Math.clamp((int) ((rgb >> 16 & 255) * m), 0, 255), gg = Math.clamp((int) ((rgb >> 8 & 255) * m), 0, 255),
+                bb = Math.clamp((int) ((rgb & 255) * m), 0, 255);
         return rr << 16 | gg << 8 | bb;
     }
 

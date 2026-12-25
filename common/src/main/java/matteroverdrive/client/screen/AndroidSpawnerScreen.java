@@ -1,5 +1,7 @@
 package matteroverdrive.client.screen;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.List;
 
 import matteroverdrive.MatterOverdrive;
@@ -11,7 +13,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -90,17 +91,17 @@ public class AndroidSpawnerScreen extends MachineScreen<AndroidSpawnerMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         boolean config = menu.page == MachineMenu.Page.CONFIG;
-        for (EditBox box : fields) box.visible = config;
+        for (EditBox box : fields) box.setVisible(config);
         syncFields();
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+        super.extractBackground(g);
     }
 
     @Override
     protected void renderHome(GuiGraphicsExtractor g, int x, int y, int mx, int my) {
         boolean over = in(mx, my, KILL_ALL[0], KILL_ALL[1], KILL_ALL[2], KILL_ALL[3]);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, over ? BUTTON_OVER : BUTTON, x + KILL_ALL[0], y + KILL_ALL[1], KILL_ALL[2], KILL_ALL[3]);
+        g.blitSprite(GuiPipeline.TEXTURED, over ? BUTTON_OVER : BUTTON, x + KILL_ALL[0], y + KILL_ALL[1], KILL_ALL[2], KILL_ALL[3]);
         Component kill = Component.translatable("gui.matteroverdrive.android_spawner.kill_all");
         g.text(font, kill, x + KILL_ALL[0] + (KILL_ALL[2] - font.width(kill)) / 2, y + KILL_ALL[1] + 6, 0xFFFFFFFF, false);
         g.text(font, menu.getSpawnedCount() + "/" + machine().getMaxSpawnAmount(), x + 130, y + 66, COLOR_TEXT, false);
@@ -124,7 +125,7 @@ public class AndroidSpawnerScreen extends MachineScreen<AndroidSpawnerMenu> {
         for (int i = 0; i < fields.length; i++) {
             int fy = y + FIELD_Y + i * ROW;
             g.text(font, Component.translatable("gui.matteroverdrive.config." + FIELDS[i]), x + 50, fy + 4, COLOR_TEXT, false);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, BUTTON_DARK, x + FIELD_X, fy, FIELD_W, 16);
+            g.blitSprite(GuiPipeline.TEXTURED, BUTTON_DARK, x + FIELD_X, fy, FIELD_W, 16);
         }
         if (!machine().isTeamValid()) {
             g.text(font, Component.translatable("gui.matteroverdrive.android_spawner.no_team"), x + 50, y + FIELD_Y + 4 * ROW + 2,

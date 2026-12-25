@@ -1,5 +1,7 @@
 package matteroverdrive.client.quest;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -12,7 +14,6 @@ import matteroverdrive.dialog.DialogRegistry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -58,10 +59,13 @@ public class DialogScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {}
+    public void extractBackground(GuiGraphicsExtractor g) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         if (current == null || !npc.getEntity().isAlive()) {
             onClose();
             return;
@@ -72,7 +76,7 @@ public class DialogScreen extends Screen {
         g.fill(0, height - bar - 128, width, height - bar, 0x66000000);
         drawDialog(g, mouseX, mouseY);
         if (lastInteraction > 0) lastInteraction = Math.max(0, lastInteraction - partialTick);
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g);
     }
 
     private List<DialogMessage> visibleOptions() {
@@ -99,7 +103,7 @@ public class DialogScreen extends Screen {
                 g.text(font, lines.get(i), width / 2 - font.width(lines.get(i)) - 16, y, HOLO, false);
             }
         }
-        g.blit(RenderPipelines.GUI_TEXTURED, SEPARATOR, width / 2 - 5, height - height / 8 - 128, 0, 0, 11, 128, 11, 128,
+        g.blit(GuiPipeline.TEXTURED, SEPARATOR, width / 2 - 5, height - height / 8 - 128, 0, 0, 11, 128, 11, 128,
                 ARGB.color(128, ARGB.scaleRGB(HOLO, 0.5f)));
 
         List<DialogMessage> options = visibleOptions();
@@ -115,11 +119,11 @@ public class DialogScreen extends Screen {
             if (mouseX > x && mouseX <= x + w && mouseY > y && mouseY <= y + font.lineHeight) {
                 g.fill(x - 2, y - 4, x + w + 8, y + font.lineHeight + 4, 0x66000000);
                 g.fill(x + w + 8, y - 4, x + w + 10, y + font.lineHeight + 4, canInteract ? 0x99FFFFFF : HOLO_RED);
-                if (iconTex != null) g.blit(RenderPipelines.GUI_TEXTURED, iconTex, x - 18, y + font.lineHeight / 2 - 8, 0, 0, 16, 16, 16, 16);
+                if (iconTex != null) g.blit(GuiPipeline.TEXTURED, iconTex, x - 18, y + font.lineHeight / 2 - 8, 0, 0, 16, 16, 16, 16);
                 g.text(font, text, x + 2, y, canInteract ? 0xFFFFFFFF : HOLO_RED, false);
             } else {
                 if (iconTex != null) {
-                    g.blit(RenderPipelines.GUI_TEXTURED, iconTex, x - 18, y + font.lineHeight / 2 - 8, 0, 0, 16, 16, 16, 16, HOLO);
+                    g.blit(GuiPipeline.TEXTURED, iconTex, x - 18, y + font.lineHeight / 2 - 8, 0, 0, 16, 16, 16, 16, HOLO);
                 }
                 g.text(font, text, x, y, canInteract ? HOLO : HOLO_RED, false);
             }

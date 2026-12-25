@@ -14,7 +14,6 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Inventory;
@@ -107,7 +106,7 @@ public class TransporterBlockEntity extends MachineBlockEntity {
     public void removeLocation(int index) {
         if (index < 0 || index >= locations.size()) return;
         locations.remove(index);
-        selected = Mth.clamp(selected, 0, Math.max(0, locations.size() - 1));
+        selected = Math.clamp(selected, 0, Math.max(0, locations.size() - 1));
         changed();
     }
 

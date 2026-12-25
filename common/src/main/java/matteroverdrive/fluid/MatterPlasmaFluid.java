@@ -1,15 +1,9 @@
 package matteroverdrive.fluid;
 
-import java.util.Optional;
-
 import matteroverdrive.init.MOBlocks;
-import matteroverdrive.init.MOFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -18,29 +12,29 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 
 /**
  * Matter Plasma, 1.7.10 BlockFluidMatterPlasma: water-like, viscosity 8000 (a Forge tick rate of 40), light 15, no
- * bucket. What NeoForge's BaseFlowingFluid did with the mod's properties; NeoForge subclasses add the fluid type.
+ * bucket. 26.4: one fluid for the source and the flowing states, and how it carries entities is part of its properties
+ * (the values are the ones NeoForge's fluid type gave it before); it is in the minecraft:swimmable tag.
  */
-public abstract class MatterPlasmaFluid extends FlowingFluid {
-    @Override
-    public Fluid getFlowing() {
-        return MOFluids.MATTER_PLASMA_FLOWING.get();
+public class MatterPlasmaFluid extends FlowingFluid {
+    public MatterPlasmaFluid(Fluid.Properties properties) {
+        super(properties);
     }
 
-    @Override
-    public Fluid getSource() {
-        return MOFluids.MATTER_PLASMA.get();
+    /** The properties both loaders share; NeoForge adds its own (light in tanks, boats, putting out fires, the name) */
+    public static Fluid.Properties properties() {
+        return Fluid.Properties.of().soundEvent(SoundEvents.BUCKET_FILL).explosionResistance(1).drag(0.8f).fallDistanceMultiplier(0.5f);
     }
 
+    /** Pushes entities as strongly as water */
     @Override
-    public Item getBucket() {
-        return Items.AIR;
+    public double getFlowScale(Level level) {
+        return 0.014;
     }
 
     @Override
@@ -70,57 +64,12 @@ public abstract class MatterPlasmaFluid extends FlowingFluid {
     }
 
     @Override
-    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
-        return direction == Direction.DOWN && !this.isSame(fluid);
-    }
-
-    @Override
-    protected float getExplosionResistance() {
-        return 1;
+    protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState other, Direction direction) {
+        return direction == Direction.DOWN && !other.is(this);
     }
 
     @Override
     public BlockState createLegacyBlock(FluidState state) {
         return MOBlocks.MATTER_PLASMA.get().defaultBlockState().setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
-    }
-
-    @Override
-    public boolean isSame(Fluid fluid) {
-        return fluid == this.getSource() || fluid == this.getFlowing();
-    }
-
-    @Override
-    public Optional<SoundEvent> getPickupSound() {
-        return Optional.of(SoundEvents.BUCKET_FILL);
-    }
-
-    public static class Flowing extends MatterPlasmaFluid {
-        @Override
-        protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-            super.createFluidStateDefinition(builder);
-            builder.add(LEVEL);
-        }
-
-        @Override
-        public int getAmount(FluidState state) {
-            return state.getValue(LEVEL);
-        }
-
-        @Override
-        public boolean isSource(FluidState state) {
-            return false;
-        }
-    }
-
-    public static class Source extends MatterPlasmaFluid {
-        @Override
-        public int getAmount(FluidState state) {
-            return 8;
-        }
-
-        @Override
-        public boolean isSource(FluidState state) {
-            return true;
-        }
     }
 }

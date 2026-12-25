@@ -421,8 +421,8 @@ final class StatImpls {
 
         void create(ServerPlayer player, AndroidData data, float distance) {
             if (data.getEffect(LAST_USE) >= player.level().getGameTime()) return;
-            float range = Mth.clamp(distance, 5, 10);
-            float power = Mth.clamp(distance, 1, 3) * 0.8f;
+            float range = Math.clamp(distance, 5, 10);
+            float power = Math.clamp(distance, 1, 3) * 0.8f;
             AABB area = player.getBoundingBox().inflate(range);
             var source = player.level().damageSources().source(Android.SHOCKWAVE_DAMAGE, player);
             for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class, area, e -> e != player)) {

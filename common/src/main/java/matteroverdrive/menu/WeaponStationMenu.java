@@ -131,7 +131,7 @@ public class WeaponStationMenu extends MachineMenu<WeaponStationBlockEntity> {
         public final int moduleSlot;
 
         ModuleSlot(Container container, int moduleSlot, int x, int y) {
-            super(container, moduleSlot, x, y);
+            super(container, moduleSlot, x, y, Section.EQUIPMENT);
             this.moduleSlot = moduleSlot;
         }
 

@@ -84,11 +84,11 @@ public enum Building implements StringRepresentable {
 
     /** First free block above the ground or water (1.7.10 World.getHeightValue). */
     private static int surface(Structure.GenerationContext context, int x, int z) {
-        return context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+        return context.chunkGenerator().getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
     }
 
     /** First block above the solid ground under any water. */
     private static int floor(Structure.GenerationContext context, int x, int z) {
-        return context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+        return context.chunkGenerator().getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
     }
 }

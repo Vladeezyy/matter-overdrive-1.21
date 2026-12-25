@@ -1,5 +1,7 @@
 package matteroverdrive.client.screen;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,7 +28,6 @@ import matteroverdrive.starmap.Star;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -82,9 +83,13 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
         layoutSlots();
     }
 
-    /** 1.7.10 AddMainPlayerSlots(45, ySize - 104) / AddHotbarPlayerSlots(45, ySize - 25); the planet slots on an arc. */
+    /**
+     * 1.7.10 AddMainPlayerSlots(45, ySize - 104) / AddHotbarPlayerSlots(45, ySize - 25); the planet slots on an arc.
+     * 26.4 draws and clicks slot widgets, which keep the position the slot had when they were made: new ones after a move.
+     */
     private void layoutSlots() {
         List<Slot> slots = menu.slots;
+        int before = slotPositions();
         for (int i = 0; i < 27; i++) {
             Slot slot = slots.get(StarMapMenu.SLOTS + i);
             slot.x = 45 + (i % 9) * 18 + 1;
@@ -102,6 +107,13 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
             slot.x = visible ? width / 2 - 10 + (int) (Math.sin(angle) * 140) + 3 : -10000;
             slot.y = visible ? height / 2 - 48 + (int) (Math.cos(angle) * 140) + 3 : -10000;
         }
+        if (slotPositions() != before) updateSlotWidgets();
+    }
+
+    private int slotPositions() {
+        int hash = 0;
+        for (Slot slot : menu.slots) hash = 31 * (31 * hash + slot.x) + slot.y;
+        return hash;
     }
 
     private boolean planetSlotsVisible() {
@@ -307,7 +319,10 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
     // --- rendering -------------------------------------------------------------------------------------
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         // 1.7.10 drawWorldBackground: black, then the hologram in perspective
         g.fill(0, 0, width, height, 0xFF000000);
         g.guiRenderState.addPicturesInPictureState(new StarMapPipRenderer.State(starMap, partialTick, 0, 0, width, height));
@@ -317,7 +332,7 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
     }
 
     private void extractPanels(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("star_map"), 0, 0, width, height);
+        g.blitSprite(GuiPipeline.TEXTURED, sprite("star_map"), 0, 0, width, height);
         // the bottom info panel of the selected body (1.7.10 renderGUIInfo at xSize / 1.9, ySize - 16, opacity 0.8)
         Galaxy galaxy = galaxy();
         if (galaxy != null) {
@@ -337,10 +352,10 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
             boolean planetSlot = i < StarMapMenu.SLOTS, hotbar = i >= StarMapMenu.SLOTS + 27;
             int color = planetSlot || hotbar ? Galaxy.COLOR_HOLO >> 1 & 0x7F7F7F : div(Galaxy.COLOR_HOLO, 3);
             int size = planetSlot ? 22 : 18, off = planetSlot ? 3 : 1;
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("slot_holo_with_bg"), slot.x - off, slot.y - off, size, size, 0xFF000000 | color);
+            g.blitSprite(GuiPipeline.TEXTURED, sprite("slot_holo_with_bg"), slot.x - off, slot.y - off, size, size, 0xFF000000 | color);
             if (planetSlot && !slot.hasItem()) {
                 String icon = i < StarMapMenu.SLOTS / 2 ? "factory" : "icon_shuttle";
-                g.blit(RenderPipelines.GUI_TEXTURED, holo(icon), slot.x, slot.y, 0, 0, 16, 16, 16, 16, 0xFF000000 | color);
+                g.blit(GuiPipeline.TEXTURED, holo(icon), slot.x, slot.y, 0, 0, 16, 16, 16, 16, 0xFF000000 | color);
             }
         }
         if (page == 3) {
@@ -377,7 +392,7 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
 
     private void renderPageTabs(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int x = width - 42;
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("right_side_bar_panel_bg_holo"), x, 16, 42, 5 * 26 + 8);
+        g.blitSprite(GuiPipeline.TEXTURED, sprite("right_side_bar_panel_bg_holo"), x, 16, 42, 5 * 26 + 8);
         for (int i = 0; i < 5; i++) {
             if (!pageVisible(i)) continue;
             int bx = x + 9, by = 20 + i * 26;
@@ -385,21 +400,21 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
             float m = i == page ? 1 : over ? 0.8f : 0.4f;
             int color = 0xFF000000 | mul(COLOR_MATTER, m);
             int s = iconSize(PAGE_ICONS[i]);
-            g.blit(RenderPipelines.GUI_TEXTURED, holo(PAGE_ICONS[i]), bx + 12 - s / 2, by + 12 - s / 2, 0, 0, s, s, s, s, color);
+            g.blit(GuiPipeline.TEXTURED, holo(PAGE_ICONS[i]), bx + 12 - s / 2, by + 12 - s / 2, 0, 0, s, s, s, s, color);
             if (over) g.setTooltipForNextFrame(font, Component.translatable("gui.matteroverdrive.page." + PAGE_NAMES[i]), mouseX, mouseY);
         }
     }
 
     private static int mul(int rgb, float m) {
-        return Mth.clamp((int) ((rgb >> 16 & 255) * m), 0, 255) << 16 | Mth.clamp((int) ((rgb >> 8 & 255) * m), 0, 255) << 8
-                | Mth.clamp((int) ((rgb & 255) * m), 0, 255);
+        return Math.clamp((int) ((rgb >> 16 & 255) * m), 0, 255) << 16 | Math.clamp((int) ((rgb >> 8 & 255) * m), 0, 255) << 8
+                | Math.clamp((int) ((rgb & 255) * m), 0, 255);
     }
 
     private void renderList(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         List<Entry> list = entries();
         if (list.isEmpty()) return;
         int x0 = 16, y0 = 16, h = listHeight();
-        SCROLL[page] = Mth.clamp(SCROLL[page], Math.min(0, -(listContentHeight(list) - h + 32)), 0);
+        SCROLL[page] = Math.clamp(SCROLL[page], Math.min(0, -(listContentHeight(list) - h + 32)), 0);
         smoothScroll = Mth.lerp(0.1f, smoothScroll, SCROLL[page]);
         g.enableScissor(x0, y0, width, y0 + h);
         for (int i = 0; i < list.size(); i++) {
@@ -417,28 +432,28 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
         String bg = entry.body() instanceof Planet p && entry.ship() == null && starMap.getGalaxyPosition().is(p) ? "holo_list_entry_middle_down"
                 : "holo_list_entry";
         int bgColor = 0xFF000000 | mul(color, m);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(bg), x, y, ENTRY_W - 64, ENTRY_H, bgColor);
+        g.blitSprite(GuiPipeline.TEXTURED, sprite(bg), x, y, ENTRY_W - 64, ENTRY_H, bgColor);
         int iconsX = 0;
         if (selected) {
             if (canView(entry) || entry.ship() != null) {
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("holo_list_entry_middle_normal"), x + ENTRY_W - 64, y, 32, ENTRY_H, bgColor);
+                g.blitSprite(GuiPipeline.TEXTURED, sprite("holo_list_entry_middle_normal"), x + ENTRY_W - 64, y, 32, ENTRY_H, bgColor);
             }
             if (canTravelTo(entry)) {
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("holo_list_entry_flipped"), x + ENTRY_W - 32, y, 32, ENTRY_H, bgColor);
+                g.blitSprite(GuiPipeline.TEXTURED, sprite("holo_list_entry_flipped"), x + ENTRY_W - 32, y, 32, ENTRY_H, bgColor);
             }
             drawName(g, entry, x, y, color, 1);
             int rel = mouseX - x;
             boolean overEntry = mouseY >= y && mouseY < y + ENTRY_H;
             if (canTravelTo(entry)) {
                 float im = overEntry && rel > ENTRY_W - 32 && rel < ENTRY_W ? 1 : 0.5f;
-                g.blit(RenderPipelines.GUI_TEXTURED, holo("travel_icon"), x + ENTRY_W - 32 + 6, y + 5, 0, 0, 18, 18, 18, 18, 0xFF000000 | mul(color, im));
+                g.blit(GuiPipeline.TEXTURED, holo("travel_icon"), x + ENTRY_W - 32 + 6, y + 5, 0, 0, 18, 18, 18, 18, 0xFF000000 | mul(color, im));
                 if (im == 1) g.setTooltipForNextFrame(font, Component.literal("Travel To"), mouseX, mouseY);
                 iconsX += 32;
             }
             if (canView(entry) || entry.ship() != null) {
                 float im = overEntry && rel > ENTRY_W - 64 && rel < ENTRY_W - 32 ? 1 : 0.5f;
                 String icon = entry.ship() != null ? "icon_attack" : "icon_search";
-                g.blit(RenderPipelines.GUI_TEXTURED, holo(icon), x + ENTRY_W - 64 + 8, y + 8, 0, 0, 16, 16, 16, 16, 0xFF000000 | mul(color, im));
+                g.blit(GuiPipeline.TEXTURED, holo(icon), x + ENTRY_W - 64 + 8, y + 8, 0, 0, 16, 16, 16, 16, 0xFF000000 | mul(color, im));
                 if (im == 1 && entry.ship() == null) g.setTooltipForNextFrame(font, Component.literal("Enter"), mouseX, mouseY);
                 iconsX += 32;
             }
@@ -452,9 +467,9 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
     private void drawIcons(GuiGraphicsExtractor g, Entry entry, int x, int y, int color, float m, int countColor, float countM) {
         for (var icon : icons(entry).entrySet()) {
             if (icon.getValue() == 0) continue;
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("holo_list_entry_circle"), x, y, 32, 32, 0xFF000000 | mul(color, m));
+            g.blitSprite(GuiPipeline.TEXTURED, sprite("holo_list_entry_circle"), x, y, 32, 32, 0xFF000000 | mul(color, m));
             int s = iconSize(icon.getKey());
-            g.blit(RenderPipelines.GUI_TEXTURED, holo(icon.getKey()), x + 16 - s / 2, y + 16 - s / 2, 0, 0, s, s, s, s, 0xFF000000 | mul(color, m));
+            g.blit(GuiPipeline.TEXTURED, holo(icon.getKey()), x + 16 - s / 2, y + 16 - s / 2, 0, 0, s, s, s, s, 0xFF000000 | mul(color, m));
             if (icon.getValue() > 0) g.text(font, String.valueOf(icon.getValue()), x + 16 + 3, y + 16 + 3, 0xFF000000 | mul(countColor, countM), false);
             x += 32;
         }
@@ -490,12 +505,7 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {}
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
-    }
+    protected void extractLabels(GuiGraphicsExtractor g) {}
 
     // --- input -------------------------------------------------------------------------------------------
 
@@ -546,7 +556,7 @@ public class StarMapScreen extends AbstractContainerScreen<StarMapMenu> {
     }
 
     private void click() {
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(MOSounds.BUTTON_SOFT.get(), 0.9f + minecraft.level.getRandom().nextFloat() * 0.2f, 0.5f));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(MOSounds.BUTTON_SOFT.holder(), 0.9f + minecraft.level.getRandom().nextFloat() * 0.2f, 0.5f));
     }
 
     @Override

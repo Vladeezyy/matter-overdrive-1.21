@@ -1,5 +1,7 @@
 package matteroverdrive.client.screen;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +17,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -67,13 +68,13 @@ public class PatternMonitorScreen extends MachineScreen<PatternMonitorMenu> {
 
     @Override
     protected void renderHome(GuiGraphicsExtractor g, int x, int y, int mx, int my) {
-        search.visible = true;
-        g.blit(RenderPipelines.GUI_TEXTURED, SEARCH_FIELD, x + SEARCH_X, y + SEARCH_Y, 0, 0, 166, 14, 166, 14);
+        search.setVisible(true);
+        g.blit(GuiPipeline.TEXTURED, SEARCH_FIELD, x + SEARCH_X, y + SEARCH_Y, 0, 0, 166, 14, 166, 14);
         List<ItemPattern> patterns = visible();
         int first = scroll * COLS;
         for (int i = 0; i < COLS * ROWS; i++) {
             int cx = x + GRID_X + (i % COLS) * CELL, cy = y + GRID_Y + (i / COLS) * CELL;
-            g.blit(RenderPipelines.GUI_TEXTURED, SLOT, cx, cy, 0, 0, 22, 22, 22, 22);
+            g.blit(GuiPipeline.TEXTURED, SLOT, cx, cy, 0, 0, 22, 22, 22, 22);
             if (first + i >= patterns.size()) continue;
             ItemPattern p = patterns.get(first + i);
             g.item(p.toStack(), cx + 3, cy + 3);
@@ -88,17 +89,17 @@ public class PatternMonitorScreen extends MachineScreen<PatternMonitorMenu> {
         }
         boolean overRefresh = in(mx, my, REFRESH_X, REFRESH_Y, BUTTON, BUTTON);
         boolean overRequest = in(mx, my, REQUEST_X, REQUEST_Y, BUTTON, BUTTON);
-        g.blit(RenderPipelines.GUI_TEXTURED, REFRESH, x + REFRESH_X, y + REFRESH_Y, overRefresh ? 22 : 0, 0, 22, 22, 44, 22);
-        g.blit(RenderPipelines.GUI_TEXTURED, REQUEST, x + REQUEST_X, y + REQUEST_Y, overRequest ? 22 : 0, 0, 22, 22, 44, 22);
+        g.blit(GuiPipeline.TEXTURED, REFRESH, x + REFRESH_X, y + REFRESH_Y, overRefresh ? 22 : 0, 0, 22, 22, 44, 22);
+        g.blit(GuiPipeline.TEXTURED, REQUEST, x + REQUEST_X, y + REQUEST_Y, overRequest ? 22 : 0, 0, 22, 22, 44, 22);
         int queued = menu.getClientQueue().stream().mapToInt(Task::count).sum();
         g.text(font, Component.translatable("gui.matteroverdrive.queue", menu.getClientQueue().size(), queued),
                 x + GRID_X, y + GRID_Y + ROWS * CELL + 2, COLOR_TEXT, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        if (search != null) search.visible = menu.page == MachineMenu.Page.HOME;
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        if (search != null) search.setVisible(menu.page == MachineMenu.Page.HOME);
+        super.extractBackground(g);
     }
 
     @Override

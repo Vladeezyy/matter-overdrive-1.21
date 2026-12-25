@@ -195,7 +195,7 @@ public final class MachineRenderers {
         private static float target(long seed, long step, int axis) {
             if (step < 0) return 0;
             var random = net.minecraft.util.RandomSource.create(seed * 31 + step * 2 + axis);
-            return Mth.clamp((float) random.nextGaussian(), -1, 1);
+            return Math.clamp((float) random.nextGaussian(), -1, 1);
         }
 
         @Override
@@ -266,8 +266,8 @@ public final class MachineRenderers {
         }
 
         private static int mul(int rgb, double m) {
-            return Mth.clamp((int) ((rgb >> 16 & 255) * m), 0, 255) << 16 | Mth.clamp((int) ((rgb >> 8 & 255) * m), 0, 255) << 8
-                    | Mth.clamp((int) ((rgb & 255) * m), 0, 255);
+            return Math.clamp((int) ((rgb >> 16 & 255) * m), 0, 255) << 16 | Math.clamp((int) ((rgb >> 8 & 255) * m), 0, 255) << 8
+                    | Math.clamp((int) ((rgb & 255) * m), 0, 255);
         }
 
         @Override
