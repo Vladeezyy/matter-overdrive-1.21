@@ -1,9 +1,9 @@
-# Matter Overdrive for Minecraft 1.21.1 – 26.3 (NeoForge and Fabric)
+# Matter Overdrive for Minecraft 1.21.1 – 26.4.1 (NeoForge and Fabric)
 
 ![Matter Overdrive](docs/modrinth/banner.png)
 
 An unofficial port of [Matter Overdrive](https://github.com/simeonradivoev/MatterOverdrive) by Simeon Radivoev
-from Minecraft 1.7.10 to **Minecraft 1.21.1 – 1.21.10 and 26.1.2 – 26.3** on **NeoForge** and **Fabric** (Fabric API;
+from Minecraft 1.7.10 to **Minecraft 1.21.1 – 1.21.10 and 26.1.2 – 26.4.1** on **NeoForge** and **Fabric** (Fabric API;
 Team Reborn Energy for FE is included in the jar).
 
 The port is a rewrite against modern APIs that keeps the original's behaviour, numbers, textures, sounds and
@@ -14,10 +14,11 @@ speakers). The 1.7.10 source (0.4.2) is the specification.
 [Modrinth](https://modrinth.com/mod/matter-overdrive-1.21-unofficial-port) ·
 [GitHub releases](https://github.com/Vladeezyy/matter-overdrive-1.21/releases)
 
-Version 1.0.2: a NeoForge jar and a Fabric jar for every Minecraft version.
+Version 1.0.4: a NeoForge jar and a Fabric jar for every Minecraft version.
 
 | Minecraft | NeoForge | Fabric | Java | Source branch |
 |---|---|---|---|---|
+| 26.4, 26.4.1 | 26.4.0.34-beta or newer | Fabric API 0.169.4 or newer | 25 | `mc/26.4` |
 | 26.3 | 26.3.0.94 or newer | Fabric API 0.164.0 or newer | 25 | `mc/26.3` |
 | 26.2 | 26.2.0.93 or newer | Fabric API 0.161.0 or newer | 25 | `mc/26.2` |
 | 26.1.2 | 26.1.2.121 or newer | Fabric API 0.155.3 or newer | 25 | `mc/26.1.2` |
