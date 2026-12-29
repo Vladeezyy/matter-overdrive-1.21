@@ -6,7 +6,12 @@ plugins {
 legacyForge {
     // 1.20.1: the MCP (vanilla) setup does not apply access transformers, so common compiles on Forge userdev; Fabric
     // compiles the same sources on vanilla + the matching access widener, which catches any Forge-only call
-    version = forge_version
+    // recompiled on CI too: without it (the plugin's default when CI is set) the game keeps obfuscated parameter names and
+    // javac fails on anonymous subclasses, "variable o is already defined in constructor"
+    enable {
+        forgeVersion = forge_version
+        disableRecompilation = false
+    }
     // the same access transformer as Forge (Fabric: the matching access widener)
     accessTransformers.from(rootProject.file('forge/src/main/resources/META-INF/accesstransformer.cfg'))
     parchment {

@@ -4,7 +4,11 @@ plugins {
 }
 
 legacyForge {
-    version = project.findProperty('forge_version')
+    // see common/build.gradle
+    enable {
+        forgeVersion = forge_version
+        disableRecompilation = false
+    }
 
     parchment {
         minecraftVersion = parchment_minecraft
