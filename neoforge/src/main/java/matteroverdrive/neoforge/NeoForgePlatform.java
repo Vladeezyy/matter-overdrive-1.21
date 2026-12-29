@@ -368,4 +368,21 @@ public final class NeoForgePlatform implements Platform {
         var waxed = block.builtInRegistryHolder().getData(NeoForgeDataMaps.WAXABLES);
         return waxed == null ? null : waxed.waxed();
     }
+
+    /** A question, not a broken block: our own quests don't count this break event (server thread only) */
+    static boolean askingToBreak;
+
+    @Override
+    public boolean mayBreak(net.minecraft.server.level.ServerLevel level, net.minecraft.server.level.ServerPlayer player, net.minecraft.core.BlockPos pos,
+                            net.minecraft.world.level.block.state.BlockState state) {
+        if (!matteroverdrive.machine.MachineBlock.canBreak(state, level, pos, player)) return false;
+        var event = new net.neoforged.neoforge.event.level.block.BreakBlockEvent(level, pos, state, player);
+        askingToBreak = true;
+        try {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+        } finally {
+            askingToBreak = false;
+        }
+        return !event.isCanceled();
+    }
 }
