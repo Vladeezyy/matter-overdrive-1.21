@@ -332,4 +332,21 @@ public final class ForgePlatform implements Platform {
     public @Nullable Block waxed(Block block) {
         return HoneycombItem.WAXABLES.get().get(block);
     }
+
+    /** A question, not a broken block: our own quests don't count this break event (server thread only) */
+    static boolean askingToBreak;
+
+    @Override
+    public boolean mayBreak(net.minecraft.server.level.ServerLevel level, net.minecraft.server.level.ServerPlayer player, net.minecraft.core.BlockPos pos,
+                            net.minecraft.world.level.block.state.BlockState state) {
+        if (!matteroverdrive.machine.MachineBlock.canBreak(state, level, pos, player)) return false;
+        var event = new net.minecraftforge.event.level.BlockEvent.BreakEvent(level, pos, state, player);
+        askingToBreak = true;
+        try {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
+        } finally {
+            askingToBreak = false;
+        }
+        return !event.isCanceled();
+    }
 }
