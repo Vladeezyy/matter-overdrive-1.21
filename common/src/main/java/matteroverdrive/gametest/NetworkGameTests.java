@@ -109,6 +109,26 @@ final class NetworkGameTests {
             helper.assertTrue(matteroverdrive.item.MatterScannerItem.getDatabase(helper.getLevel(), scanner) == s,
                     Component.literal("scanner not linked: " + matteroverdrive.item.MatterScannerItem.getLink(scanner)));
             var player = helper.makeMockServerPlayerInLevel();
+            BlockPos at = helper.absolutePos(target);
+            player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+            helper.assertTrue(!matteroverdrive.item.MatterScannerItem.scan(helper.getLevel(), scanner, player, at), Component.literal("scanned in adventure mode"));
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            Object claim = denyBreak(at);
+            if (claim != null) {
+                boolean taken = matteroverdrive.item.MatterScannerItem.scan(helper.getLevel(), scanner, player, at);
+                allowBreak(claim);
+                helper.assertTrue(!taken, Component.literal("scanned a block another mod protects"));
+            }
+            helper.assertTrue(helper.getLevel().getBlockState(at).is(net.minecraft.world.level.block.Blocks.IRON_BLOCK) && s.getPatterns().isEmpty(),
+                    Component.literal("a refused scan changed something: " + s.getPatterns()));
+            BlockPos claimed = new BlockPos(6, 1, 4);
+            helper.setBlock(claimed, MOBlocks.DECOMPOSER.get());
+            var machine = (matteroverdrive.machine.MachineBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(claimed));
+            helper.assertTrue(matteroverdrive.item.MatterScannerItem.mayTake(helper.getLevel(), player, helper.absolutePos(claimed)), Component.literal("unclaimed machine refused"));
+            ItemStack protocol = new ItemStack(MOItems.SECURITY_PROTOCOL.get());
+            protocol.set(matteroverdrive.init.MODataComponents.SECURITY_OWNER.get(), java.util.UUID.randomUUID());
+            machine.claim(protocol);
+            helper.assertTrue(!matteroverdrive.item.MatterScannerItem.mayTake(helper.getLevel(), player, helper.absolutePos(claimed)), Component.literal("took a claimed machine"));
             boolean ok = matteroverdrive.item.MatterScannerItem.scan(helper.getLevel(), scanner, player, helper.absolutePos(target));
             List<ItemPattern> patterns = s.getPatterns();
             helper.assertTrue(ok && helper.getLevel().getBlockState(helper.absolutePos(target)).isAir()
@@ -116,6 +136,45 @@ final class NetworkGameTests {
                     Component.literal("scan " + ok + ", patterns " + patterns));
             helper.succeed();
         });
+    }
+
+    /** NeoForge and Forge: a listener that cancels breaking the block, as a claim mod does; null on Fabric (there the claimed machine goes through the event). */
+    private static Object denyBreak(BlockPos pos) {
+        try {
+            Class<?> type = Class.forName("net.neoforged.neoforge.event.level.BlockEvent$BreakEvent");
+            java.util.function.Consumer<Object> cancel = event -> {
+                try {
+                    if (pos.equals(type.getMethod("getPos").invoke(event))) type.getMethod("setCanceled", boolean.class).invoke(event, true);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            };
+            Object bus = eventBus();
+            for (var method : Class.forName("net.neoforged.bus.api.IEventBus").getMethods()) {
+                Class<?>[] args = method.getParameterTypes();
+                if (method.getName().equals("addListener") && args.length == 4 && args[1] == boolean.class && args[2] == Class.class) {
+                    method.invoke(bus, args[0].getField("NORMAL").get(null), false, type, cancel);
+                    return cancel;
+                }
+            }
+            throw new IllegalStateException("no addListener(priority, receiveCanceled, type, listener)");
+        } catch (ClassNotFoundException e) {
+            return null;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void allowBreak(Object listener) {
+        try {
+            Class.forName("net.neoforged.bus.api.IEventBus").getMethod("unregister", Object.class).invoke(eventBus(), listener);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static Object eventBus() throws ReflectiveOperationException {
+        return Class.forName("net.neoforged.neoforge.common.NeoForge").getField("EVENT_BUS").get(null);
     }
 
     /** storage - pipe - monitor - pipe - replicator on one line. */

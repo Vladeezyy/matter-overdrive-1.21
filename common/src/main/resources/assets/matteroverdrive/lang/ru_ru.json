@@ -497,6 +497,7 @@
   "chat.matteroverdrive.scanner.fully_analyzed": "%s полностью проанализирован!",
   "chat.matteroverdrive.scanner.added": "%s добавлен в хранилище шаблонов. Прогресс: %s%%",
   "chat.matteroverdrive.scanner.no_space": "Нет места для '%s'!",
+  "chat.matteroverdrive.scanner.protected": "%s под защитой!",
   "gui.matteroverdrive.queue": "Очередь: %s заказов, %s предметов",
   "gui.matteroverdrive.replicating": "%s x%s (шаблон %s%%)",
   "fluid.matteroverdrive.matter_plasma": "Плазменная материя",
