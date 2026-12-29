@@ -497,6 +497,7 @@
   "chat.matteroverdrive.scanner.fully_analyzed": "%s ist vollständig analysiert!",
   "chat.matteroverdrive.scanner.added": "%s zum Musterspeicher hinzugefügt. Fortschritt: %s%%",
   "chat.matteroverdrive.scanner.no_space": "Kein Platz für „%s“!",
+  "chat.matteroverdrive.scanner.protected": "%s ist geschützt!",
   "gui.matteroverdrive.queue": "Warteschlange: %s Aufträge, %s Gegenstände",
   "gui.matteroverdrive.replicating": "%s x%s (Muster %s%%)",
   "fluid.matteroverdrive.matter_plasma": "Materieplasma",
