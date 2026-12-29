@@ -349,4 +349,12 @@ public final class FabricPlatform implements Platform {
     public @Nullable Block waxed(Block block) {
         return HoneycombItem.WAXABLES.get().get(block);
     }
+
+    @Override
+    public boolean mayBreak(net.minecraft.server.level.ServerLevel level, net.minecraft.server.level.ServerPlayer player, net.minecraft.core.BlockPos pos,
+                            net.minecraft.world.level.block.state.BlockState state) {
+        // the machines' owner check is one of the listeners
+        return net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker()
+                .beforeBlockBreak(level, player, pos, state, level.getBlockEntity(pos));
+    }
 }
