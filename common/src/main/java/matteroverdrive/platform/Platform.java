@@ -145,6 +145,9 @@ public interface Platform {
     @Nullable
     Block nextOxidation(Block block);
 
+    /** Asks the loader's block break event (claim mods) and the machine's owner check whether the player may break the block; breaks nothing */
+    boolean mayBreak(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state);
+
     /** The waxed variant of a copper block */
     @Nullable
     Block waxed(Block block);

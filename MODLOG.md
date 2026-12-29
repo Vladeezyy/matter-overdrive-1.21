@@ -798,3 +798,11 @@
   built once. Idle transporters no longer search for entities.
 - Checked: GameTests on all ten versions, both loaders (new: `connected_textures`, `menu_data_as_shorts`); screenshots on
   1.20.1, 1.21.1, 1.21.5, 1.21.10 and 26.3. Not checked: a client on a real dedicated Fabric server, FPS / MSPT numbers.
+
+## 2026-12-30 — Matter scanner respects protection
+- A finished scan destroys the block, and nothing asked whether the player may break it: spawn protection, adventure mode,
+  claims of other mods and claimed machines were bypassed. `MatterScannerItem.mayTake` now checks them before any progress
+  is added; `Platform.mayBreak` posts the loader's block break event (our own quests ignore that question). New message
+  `scanner.protected`. Difference from 1.7.10, which had no check.
+- Checked: GameTests on all eleven versions, both loaders (the scanner test covers adventure mode, a cancelled break event on
+  NeoForge / Forge and a claimed machine). Not checked with a real claim mod.
