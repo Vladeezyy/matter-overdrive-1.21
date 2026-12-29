@@ -497,6 +497,7 @@
   "chat.matteroverdrive.scanner.fully_analyzed": "%s повністю проаналізовано!",
   "chat.matteroverdrive.scanner.added": "%s додано до сховища шаблонів. Прогрес: %s%%",
   "chat.matteroverdrive.scanner.no_space": "Немає місця для «%s»!",
+  "chat.matteroverdrive.scanner.protected": "%s під захистом!",
   "gui.matteroverdrive.queue": "Черга: %s замовлень, %s предметів",
   "gui.matteroverdrive.replicating": "%s x%s (шаблон %s%%)",
   "fluid.matteroverdrive.matter_plasma": "Плазма матерії",
