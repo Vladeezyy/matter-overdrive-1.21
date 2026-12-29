@@ -497,6 +497,7 @@
   "chat.matteroverdrive.scanner.fully_analyzed": "¡%s está totalmente analizado!",
   "chat.matteroverdrive.scanner.added": "%s añadido al almacén de patrones. Progreso: %s%%",
   "chat.matteroverdrive.scanner.no_space": "¡No hay espacio para «%s»!",
+  "chat.matteroverdrive.scanner.protected": "¡%s está protegido!",
   "gui.matteroverdrive.queue": "Cola: %s pedidos, %s objetos",
   "gui.matteroverdrive.replicating": "%s x%s (patrón %s%%)",
   "fluid.matteroverdrive.matter_plasma": "Plasma de materia",

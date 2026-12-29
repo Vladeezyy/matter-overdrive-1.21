@@ -97,7 +97,9 @@ public final class MatterOverdriveNeoForge {
         // quests
         game.addListener((LivingDeathEvent event) -> QuestEvents.onDeath(event.getEntity(), event.getSource()));
         game.addListener((PlayerEvent.ItemCraftedEvent event) -> QuestEvents.onCrafted(event.getEntity(), event.getCrafting()));
-        game.addListener((BlockEvent.BreakEvent event) -> QuestEvents.onBreak(event.getPlayer(), event.getPos(), event.getState()));
+        game.addListener((BlockEvent.BreakEvent event) -> {
+            if (!NeoForgePlatform.askingToBreak) QuestEvents.onBreak(event.getPlayer(), event.getPos(), event.getState());
+        });
         game.addListener((BlockEvent.EntityPlaceEvent event) -> QuestEvents.onPlace(event.getEntity(), event.getPos(), event.getPlacedBlock()));
         game.addListener((PlayerTickEvent.Post event) -> {
             QuestEvents.onPlayerTick(event.getEntity());
