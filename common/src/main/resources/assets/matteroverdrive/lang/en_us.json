@@ -497,6 +497,7 @@
   "chat.matteroverdrive.scanner.fully_analyzed": "%s is fully analyzed!",
   "chat.matteroverdrive.scanner.added": "%s added to Pattern Storage. Progress is now at %s%%",
   "chat.matteroverdrive.scanner.no_space": "No space available for '%s' !",
+  "chat.matteroverdrive.scanner.protected": "%s is protected!",
   "gui.matteroverdrive.queue": "Queue: %s requests, %s items",
   "gui.matteroverdrive.replicating": "%s x%s (pattern %s%%)",
   "fluid.matteroverdrive.matter_plasma": "Matter Plasma",
