@@ -2024,6 +2024,7 @@ GUI_KEYS = {
     "chat.matteroverdrive.scanner.added": {"en_us": "%s added to Pattern Storage. Progress is now at %s%%",
                                            "ru_ru": "%s добавлен в хранилище шаблонов. Прогресс: %s%%"},
     "chat.matteroverdrive.scanner.no_space": {"en_us": "No space available for '%s' !", "ru_ru": "Нет места для '%s'!"},
+    "chat.matteroverdrive.scanner.protected": {"en_us": "%s is protected!", "ru_ru": "%s под защитой!"},
     "gui.matteroverdrive.queue": {"en_us": "Queue: %s requests, %s items", "ru_ru": "Очередь: %s заказов, %s предметов"},
     "gui.matteroverdrive.replicating": {"en_us": "%s x%s (pattern %s%%)", "ru_ru": "%s x%s (шаблон %s%%)"},
     "fluid.matteroverdrive.matter_plasma": {"en_us": "Matter Plasma", "ru_ru": "Плазменная материя"},

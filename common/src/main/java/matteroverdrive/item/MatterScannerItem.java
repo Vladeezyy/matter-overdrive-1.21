@@ -6,11 +6,13 @@ import matteroverdrive.init.MOSounds;
 import matteroverdrive.matter.ItemPattern;
 import matteroverdrive.matter.MatterHelper;
 import matteroverdrive.matter.MatterRegistry;
+import matteroverdrive.platform.Platform;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -24,6 +26,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -147,6 +150,15 @@ public class MatterScannerItem extends Item {
         return scanner;
     }
 
+    /** A finished scan destroys the block, so the player needs the same rights as for breaking it: spawn protection, game mode, claims. */
+    public static boolean mayTake(ServerLevel level, Player player, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return player instanceof ServerPlayer p && level.mayInteract(p, pos)
+                && !p.blockActionRestricted(level, pos, p.gameMode.getGameModeForPlayer())
+                && (!(state.getBlock() instanceof GameMasterBlock) || p.canUseGameMasterBlocks())
+                && Platform.INSTANCE.mayBreak(level, p, pos, state);
+    }
+
     /** 1.7.10 Scan + TileEntityMachinePatternStorage.addItem messages. */
     public static boolean scan(ServerLevel level, ItemStack scanner, Player player, BlockPos pos) {
         PatternStorageBlockEntity database = getDatabase(level, scanner);
@@ -162,6 +174,8 @@ public class MatterScannerItem extends Item {
             message = Component.translatable("chat.matteroverdrive.scanner.cannot_analyze", name).withStyle(ChatFormatting.RED);
         } else if (existing != null && existing.isComplete()) {
             message = Component.translatable("chat.matteroverdrive.scanner.fully_analyzed", name).withStyle(ChatFormatting.RED);
+        } else if (!mayTake(level, player, pos)) {
+            message = Component.translatable("chat.matteroverdrive.scanner.protected", name).withStyle(ChatFormatting.RED);
         } else if (database.addProgress(target.getItem(), PROGRESS_PER_ITEM)) {
             ItemPattern now = pattern.get();
             message = Component.translatable("chat.matteroverdrive.scanner.added", name, now == null ? PROGRESS_PER_ITEM : now.progress())
