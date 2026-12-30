@@ -127,6 +127,24 @@ final class ContractGameTests {
         QuestEvents.onEvent(player, new QuestEvents.Scan(at, Blocks.CARROTS.defaultBlockState(), new ItemStack(MOItems.DATA_PAD.get())));
         check(helper, active.getData().getCompoundOrEmpty("1").getShortOr("BlockScan", (short) 0) == 0
                 && active.getData().getCompoundOrEmpty("0").getShortOr("BlockScan", (short) 0) == 0, "counted the wrong scans " + active.getData());
+        // the pad takes the block: only with the rights to break it, only what it may scan; a refused scan counts nothing
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.FARMLAND);
+        BlockPos crop = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.CARROTS);
+        player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+        check(helper, !DataPadItem.scan(helper.getLevel(), pad, player, crop), "pad scanned in adventure mode");
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        Object claim = NetworkGameTests.denyBreak(crop);
+        if (claim != null) {
+            boolean taken = DataPadItem.scan(helper.getLevel(), pad, player, crop);
+            NetworkGameTests.allowBreak(claim);
+            check(helper, !taken, "pad scanned a block another mod protects");
+        }
+        check(helper, !DataPadItem.scan(helper.getLevel(), pad, player, at) && helper.getLevel().getBlockState(at).is(Blocks.FARMLAND), "pad took a block off its list");
+        check(helper, helper.getLevel().getBlockState(crop).is(Blocks.CARROTS)
+                && active.getData().getCompoundOrEmpty("0").getShortOr("BlockScan", (short) 0) == 0, "a refused scan changed something " + active.getData());
+        check(helper, DataPadItem.scan(helper.getLevel(), pad, player, crop) && helper.getLevel().getBlockState(crop).isAir()
+                && active.getData().getCompoundOrEmpty("0").getShortOr("BlockScan", (short) 0) == 1, "allowed scan " + active.getData());
         for (int i = 0; i < 24; i++) QuestEvents.onEvent(player, new QuestEvents.Scan(at, Blocks.CARROTS.defaultBlockState(), pad));
         check(helper, multi.getObjectivesCount(active, player) == 2, "carrots done should show the potatoes " + active.getData());
         for (int i = 0; i < 24; i++) QuestEvents.onEvent(player, new QuestEvents.Scan(at, Blocks.POTATOES.defaultBlockState(), pad));
