@@ -806,3 +806,11 @@
   `scanner.protected`. Difference from 1.7.10, which had no check.
 - Checked: GameTests on all eleven versions, both loaders (the scanner test covers adventure mode, a cancelled break event on
   NeoForge / Forge and a claimed machine). Not checked with a real claim mod.
+
+## 2026-12-30 — Destroying data pad respects protection
+- The mad scientist's pad removes what it scans and only asked `mayInteract`. `DataPadItem.scan` now uses
+  `MatterScannerItem.mayTake`, before the quest event: a block that stays must not count for G.M.O. again and again.
+  A refusal shows `scanner.protected` and plays the fail sound. Ordinary pads scan protected blocks as before.
+- The scan could start on a crop and end on any other block, which was then removed past the whitelist. Looking at a block the
+  pad may not scan now stops it (1.7.10 stopped on a change of block, the port had lost that).
+- Checked: GameTests on all eleven versions, both loaders (`gmo` test). Not checked with a real claim mod.
