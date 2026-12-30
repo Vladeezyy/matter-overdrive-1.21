@@ -147,27 +147,43 @@ public class DataPadItem extends Item {
         return ItemUseAnimation.BLOCK;
     }
 
-    /** 1.7.10 onUsingTick: looking away (or at nothing) stops the scan. */
+    /** 1.7.10 onUsingTick: looking at nothing or at a block this pad may not scan stops the scan. */
     @Override
     public void onUseTick(Level level, LivingEntity user, ItemStack pad, int remaining) {
         if (!(user instanceof Player player)) return;
-        if (MatterScannerItem.trace(level, player).getType() != HitResult.Type.BLOCK) player.stopUsingItem();
+        BlockHitResult hit = MatterScannerItem.trace(level, player);
+        if (hit.getType() != HitResult.Type.BLOCK || !canScan(pad, level.getBlockState(hit.getBlockPos()))) player.stopUsingItem();
     }
 
-    /** 1.7.10 onEaten: the scan event, then (Destroys) the block goes; scanner_success. */
     @Override
     public ItemStack finishUsingItem(ItemStack pad, Level level, LivingEntity user) {
         if (level instanceof ServerLevel server && user instanceof Player player) {
             BlockHitResult hit = MatterScannerItem.trace(level, player);
-            if (hit.getType() == HitResult.Type.BLOCK) {
-                BlockPos pos = hit.getBlockPos();
-                QuestEvents.onEvent(player, new QuestEvents.Scan(pos, server.getBlockState(pos), pad));
-                Scan scan = getScan(pad);
-                if (scan != null && scan.destroys() && server.mayInteract(player, pos)) server.removeBlock(pos, false);
-                server.playSound(null, player.getX(), player.getY(), player.getZ(), MOSounds.SCANNER_SUCCESS.get(), SoundSource.PLAYERS, 1, 1);
-            }
+            if (hit.getType() == HitResult.Type.BLOCK) scan(server, pad, player, hit.getBlockPos());
         }
         return pad;
+    }
+
+    /**
+     * 1.7.10 onEaten: the scan event, then (Destroys) the block goes; scanner_success. A pad that destroys needs the rights for
+     * breaking the block, asked before the event: a block that stays must not count for a quest again and again.
+     */
+    public static boolean scan(ServerLevel level, ItemStack pad, Player player, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || !canScan(pad, state)) return false;
+        Scan scan = getScan(pad);
+        boolean destroys = scan != null && scan.destroys();
+        boolean ok = !destroys || MatterScannerItem.mayTake(level, player, pos);
+        if (ok) {
+            QuestEvents.onEvent(player, new QuestEvents.Scan(pos, state, pad));
+            if (destroys) level.removeBlock(pos, false);
+        } else {
+            player.sendSystemMessage(Component.translatable("chat.matteroverdrive.scanner.protected", state.getBlock().getName())
+                    .withStyle(net.minecraft.ChatFormatting.RED));
+        }
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), ok ? MOSounds.SCANNER_SUCCESS.get() : MOSounds.SCANNER_FAIL.get(),
+                SoundSource.PLAYERS, 1, 1);
+        return ok;
     }
 
     @Override
