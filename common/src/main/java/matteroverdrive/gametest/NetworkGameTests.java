@@ -139,7 +139,7 @@ final class NetworkGameTests {
     }
 
     /** NeoForge and Forge: a listener that cancels breaking the block, as a claim mod does; null on Fabric (there the claimed machine goes through the event). */
-    private static Object denyBreak(BlockPos pos) {
+    static Object denyBreak(BlockPos pos) {
         try {
             Class<?> type = Class.forName("net.minecraftforge.event.level.BlockEvent$BreakEvent");
             java.util.function.Consumer<Object> cancel = event -> {
@@ -165,7 +165,7 @@ final class NetworkGameTests {
         }
     }
 
-    private static void allowBreak(Object listener) {
+    static void allowBreak(Object listener) {
         try {
             Class.forName("net.minecraftforge.eventbus.api.IEventBus").getMethod("unregister", Object.class).invoke(eventBus(), listener);
         } catch (ReflectiveOperationException e) {
