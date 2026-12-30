@@ -18,10 +18,10 @@ speakers). The 1.7.10 source (0.4.2) is the specification.
 
 | Version | Minecraft | NeoForge | Source branch |
 |---|---|---|---|
-| 1.0.5+26.4.1 | 26.4, 26.4.1 | 26.4.0.34-beta or newer; Fabric API for 26.4 or newer | `mc/26.4` |
-| 1.0.5+26.3 | 26.3 | 26.3.0.94 or newer; Fabric API 0.164.0 or newer | `mc/26.3` |
-| 1.0.5+26.2 | 26.2 | 26.2.0.93 or newer; Fabric API 0.161.0 or newer | `mc/26.2` |
-| 1.0.5+26.1.2 | 26.1.2 | 26.1.2.121 or newer; Fabric API 0.155.3 or newer | `mc/26.1.2` |
+| 1.0.6+26.4.1 | 26.4, 26.4.1 | 26.4.0.34-beta or newer; Fabric API for 26.4 or newer | `mc/26.4` |
+| 1.0.6+26.3 | 26.3 | 26.3.0.94 or newer; Fabric API 0.164.0 or newer | `mc/26.3` |
+| 1.0.6+26.2 | 26.2 | 26.2.0.93 or newer; Fabric API 0.161.0 or newer | `mc/26.2` |
+| 1.0.6+26.1.2 | 26.1.2 | 26.1.2.121 or newer; Fabric API 0.155.3 or newer | `mc/26.1.2` |
 | 1.0.1+1.21.10 | 1.21.10 | 21.10.64 or newer | `main` |
 | 1.0.1+1.21.8 | 1.21.8 | 21.8.54 or newer | `1.21.8` |
 | 1.0.1+1.21.5 | 1.21.5 | 21.5.98 or newer | `1.21.5` |
